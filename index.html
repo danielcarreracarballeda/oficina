@@ -59,7 +59,7 @@ nav a[aria-current]{color:var(--ink);border-color:var(--y)}
 <style>
 #fnew{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}#fnew label:first-child,#fnew .row{grid-column:1/-1}
 @media(max-width:560px){#fnew{grid-template-columns:1fr 1fr}}
-.task.alta{box-shadow:inset 0 0 0 2px var(--y)}.task .txt{margin:8px 0 12px}
+.task.alta{box-shadow:inset 0 0 0 2px var(--y)}.task .txt{margin:8px 0 12px}summary{cursor:pointer;font-weight:600;padding:8px 0;margin-bottom:8px}
 </style>
 <section id="v-encargos" hidden>
 <form id="fnew" class="card"><label>Nuevo encargo<textarea id="n-texto" rows="3" required placeholder="Ej.: 5 ideas de reels sobre cenas de Navidad"></textarea></label>
@@ -90,7 +90,7 @@ dialog::backdrop{background:#000b}dialog form{display:grid;gap:14px}
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const D={empleados:[],encargos:[],decisiones:[],cerebro:[],registro:[]},ready={};let db=null;
-const EST={activo:'Activo',montaje:'Por montar',pausado:'Pausado'},TE={pendiente:'Pendiente',curso:'En curso',hecho:'Hecho'};
+const abre={};const EST={activo:'Activo',montaje:'Por montar',pausado:'Pausado'},TE={pendiente:'Pendiente',curso:'En curso',hecho:'Hecho'};
 const say=t=>$('msg').textContent=t||'';
 const fecha=v=>{const d=new Date(v);return isNaN(d)?'':d.toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
 const nom=id=>D.empleados.find(e=>e.id===id)?.nombre||id||'';
@@ -107,14 +107,15 @@ function draw(){
  if(ready.empleados){const rooms=[...new Set(ord(D.empleados).map(e=>e.donde||'Sin sitio'))];
  put($('rooms'),rooms.map(r=>`<div class="room"><h2>${esc(r)}</h2><div class="desks">${ord(D.empleados).filter(e=>(e.donde||'Sin sitio')===r).map(e=>{const n=D.encargos.filter(t=>t.empleado===e.id&&t.estado!=='hecho').length;
  return `<button class="desk" data-a="emp" data-id="${esc(e.id)}"><span class="row sp"><h3>${esc(e.nombre)}</h3><span class="st ${e.estado==='activo'?'activo':''}">${esc(EST[e.estado]||e.estado)}</span></span><span>${esc(e.funcion)}</span><span class="s dim">${esc(e.horario)}<br>${n?n+(n===1?' encargo abierto':' encargos abiertos'):'Sin encargos'}</span></button>`}).join('')}</div></div>`).join('')||'<p class="empty" style="margin-top:20px">Todavía no hay empleados. Añade el primero.</p>')}
- const f=$('filtro').value,ts=D.encargos.filter(t=>f==='todos'||(f==='hecho')===(t.estado==='hecho')).sort((a,b)=>(a.estado==='hecho')-(b.estado==='hecho')||(b.prioridad==='alta')-(a.prioridad==='alta')||String(b.creado).localeCompare(String(a.creado)));
- put($('tasks'),ts.map(t=>`<article class="card task ${t.prioridad==='alta'&&t.estado!=='hecho'?'alta':''}"><div class="row sp"><h3>${esc(nom(t.empleado))}</h3><span class="s dim">${esc(TE[t.estado]||t.estado)}${t.prioridad==='alta'?', prioridad alta':''}, ${esc(fecha(t.creado))}</span></div><p class="txt">${esc(t.texto)}</p>${t.resultado?`<p class="txt dim">Resultado: ${esc(t.resultado)}</p>`:''}<div class="row">${t.estado!=='hecho'?`${t.estado==='pendiente'?`<button class="p" data-a="fire" data-id="${esc(t.id)}">Hacer ahora</button>`:''}<button data-a="copy" data-id="${esc(t.id)}">Copiar para Claude</button><button data-a="done" data-id="${esc(t.id)}">Marcar hecho</button>`:`<button data-a="undo" data-id="${esc(t.id)}">Reabrir</button>`}<button data-a="task" data-id="${esc(t.id)}">Editar</button></div></article>`).join('')||`<p class="empty">${ready.encargos?'No hay encargos en esta vista.':'Cargando…'}</p>`);
+ const f=$('filtro').value,ts=D.encargos.filter(t=>f==='todos'||(f==='hecho')===(t.estado==='hecho')).sort((a,b)=>(a.estado==='hecho')-(b.estado==='hecho')||(a.estado!=='hecho'&&(b.prioridad==='alta')-(a.prioridad==='alta'))||String(b.creado).localeCompare(String(a.creado)));
+ put($('tasks'),ts.map((t,i)=>`<article class="card task ${t.prioridad==='alta'&&t.estado!=='hecho'?'alta':''}"><div class="row sp"><h3>${esc(nom(t.empleado))}</h3><span class="s dim">${esc(TE[t.estado]||t.estado)}${t.prioridad==='alta'?', prioridad alta':''}, ${esc(fecha(t.creado))}</span></div><p class="txt">${esc(t.texto)}</p>${t.resultado?`<details data-k="${esc(t.id)}" ${(abre[t.id]??i===0)?'open':''}><summary>Resultado</summary><p class="txt">${esc(t.resultado)}</p></details>`:''}<div class="row">${t.estado!=='hecho'?`${t.estado==='pendiente'?`<button class="p" data-a="fire" data-id="${esc(t.id)}">Hacer ahora</button>`:''}<button data-a="copy" data-id="${esc(t.id)}">Copiar para Claude</button><button data-a="done" data-id="${esc(t.id)}">Marcar hecho</button>`:`<button data-a="undo" data-id="${esc(t.id)}">Reabrir</button>`}<button data-a="task" data-id="${esc(t.id)}">Editar</button></div></article>`).join('')||`<p class="empty">${ready.encargos?'No hay encargos en esta vista.':'Cargando…'}</p>`);
  put($('brain'),ord(D.cerebro).map(c=>`<article class="card"><div class="row sp"><h3>${esc(c.titulo)}</h3><button data-a="sec" data-id="${esc(c.id)}">Editar</button></div><p class="txt" style="margin-top:10px">${esc(c.texto)}</p></article>`).join('')||`<p class="empty">${ready.cerebro?'El cerebro está vacío. Añade el primer apartado.':'Cargando…'}</p>`);
  const q=$('buscar').value.toLowerCase(),ls=[...D.registro].sort((a,b)=>new Date(b.fecha)-new Date(a.fecha)).filter(l=>(nom(l.empleado)+' '+l.hecho).toLowerCase().includes(q));
  put($('logs'),ls.map(l=>`<div class="log"><span class="dim s">${esc(fecha(l.fecha))}</span><div><b>${esc(nom(l.empleado))}</b><p class="txt">${esc(l.hecho)}</p></div></div>`).join('')||`<p class="empty">${ready.registro?'Sin resultados todavía.':'Cargando…'}</p>`);
  const s=$('n-emp'),v=s.value;if(D.empleados.length){const h=ord(D.empleados).map(e=>`<option value="${esc(e.id)}">${esc(e.nombre)}</option>`).join('');if(s._h!==h){put(s,h);if([...s.options].some(o=>o.value===v))s.value=v}}
 }
 
+document.querySelector('main').addEventListener('click',e=>{const m=e.target.closest('summary');if(m)abre[m.parentNode.dataset.k]=!m.parentNode.open});
 let onSave,onDel;
 function ask(title,fields,save,del){$('dt').textContent=title;$('derr').textContent='';$('ddel').hidden=!del;$('ddel').textContent='Borrar';onSave=save;onDel=del;
  $('dfs').innerHTML=fields.map(f=>`<label>${esc(f.l)}${f.o?`<select id="f-${f.k}">${Object.entries(f.o).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('')}</select>`:f.r?`<textarea id="f-${f.k}" rows="${f.r}"></textarea>`:`<input id="f-${f.k}">`}</label>`).join('');
