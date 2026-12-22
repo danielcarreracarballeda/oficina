@@ -51,6 +51,7 @@ nav a[aria-current]{color:var(--ink);border-color:var(--y)}
 </style>
 <section id="v-oficina">
 <div id="need"><h2 id="needh">Te necesitan</h2><ul id="needl"></ul></div>
+<article id="res" class="card" style="margin-top:14px" hidden><div class="row sp"><h2>Último resumen</h2><span id="resf" class="s dim"></span></div><p id="rest" class="txt" style="margin-top:10px"></p></article>
 <div id="rooms"><p class="empty" style="margin-top:20px">Cargando la oficina…</p></div>
 <div class="row" style="margin-top:22px"><button id="addemp">Añadir empleado</button><span class="dim s">Pausar a alguien aquí no detiene su tarea programada. Para eso, pídeselo a Claude.</span></div>
 </section>
@@ -102,6 +103,7 @@ function draw(){
  const dec=D.decisiones.filter(d=>!d.respuesta).sort((a,b)=>String(a.creado).localeCompare(String(b.creado)));
  $('needh').textContent=!ready.decisiones?'Cargando…':dec.length?(dec.length===1?'1 cosa necesita tu respuesta':dec.length+' cosas necesitan tu respuesta'):'Nadie necesita nada de ti';
  put($('needl'),dec.map(d=>`<li><span class="txt"><b>${esc(nom(d.empleado))}.</b> ${esc(d.pregunta)}</span><button data-a="dec" data-id="${esc(d.id)}">Responder</button></li>`).join(''));
+ const rs=D.registro.filter(l=>l.tipo==='resumen').sort((a,b)=>new Date(b.fecha)-new Date(a.fecha))[0];$('res').hidden=!rs;if(rs){$('resf').textContent=fecha(rs.fecha);$('rest').textContent=rs.hecho}
  if(ready.empleados){const rooms=[...new Set(ord(D.empleados).map(e=>e.donde||'Sin sitio'))];
  put($('rooms'),rooms.map(r=>`<div class="room"><h2>${esc(r)}</h2><div class="desks">${ord(D.empleados).filter(e=>(e.donde||'Sin sitio')===r).map(e=>{const n=D.encargos.filter(t=>t.empleado===e.id&&t.estado!=='hecho').length;
  return `<button class="desk" data-a="emp" data-id="${esc(e.id)}"><span class="row sp"><h3>${esc(e.nombre)}</h3><span class="st ${e.estado==='activo'?'activo':''}">${esc(EST[e.estado]||e.estado)}</span></span><span>${esc(e.funcion)}</span><span class="s dim">${esc(e.horario)}<br>${n?n+(n===1?' encargo abierto':' encargos abiertos'):'Sin encargos'}</span></button>`}).join('')}</div></div>`).join('')||'<p class="empty" style="margin-top:20px">Todavía no hay empleados. Añade el primero.</p>')}
