@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Oficina IA</title>
+<meta name="claude:search" content="Panel de control de una oficina de empleados IA. Muestra cada empleado con su función, horario y estado, y permite darles encargos, responder a lo que necesitan, editar el contexto común del negocio y ver el registro de trabajo. Fondo negro con amarillo. También: centro de mando, gestor de agentes, panel de tareas.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0b0b0b">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--card:#181818;--line:#333;--ink:#f6f6f3;--dim:#b3b3ac;--y:#ffd400}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.05;letter-spacing:-.04em;font-weight:800}
+h2{font-size:23px;letter-spacing:-.03em;line-height:1.2}h3{font-size:18px;letter-spacing:-.02em}
+.dim{color:var(--dim)}.s{font-size:14px}.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:transparent;font-weight:600;cursor:pointer}
+button:hover{border-color:var(--dim)}button.p{background:var(--y);border-color:var(--y);color:#0b0b0b}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;background:#0b0b0b;border:1px solid #555;border-radius:8px}
+textarea{resize:vertical}label{display:block;font-size:14px;font-weight:600}label>*{margin-top:5px;font-weight:400;font-size:16px}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
+.card{background:var(--card);border-radius:12px;padding:18px}.empty{padding:22px;border:1px dashed #555;border-radius:12px;color:var(--dim)}
+section[hidden]{display:none}main{padding-block:28px 72px}.stackv{display:grid;gap:12px;margin-top:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{border-bottom:1px solid var(--line);padding-top:22px}
+.logo{font-size:17px;letter-spacing:-.06em}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:16px}
+nav a{flex:none;padding:11px 14px;color:var(--dim);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--y)}
+#msg{background:#3a1512;padding:12px 16px;border-radius:8px;margin-top:16px}#msg:empty{display:none}
+</style>
+<header><div class="w">
+<div class="row sp"><h1>Oficina IA</h1><span class="row"><span class="logo">dani.<b>trainer_</b></span><button id="salir" hidden>Salir</button></span></div>
+<nav aria-label="Apartados"><a href="#oficina">Oficina</a><a href="#encargos">Encargos</a><a href="#cerebro">Cerebro</a><a href="#registro">Registro</a></nav>
+</div></header>
+<main class="w"><div id="msg" role="status"></div>
+<form id="gate" class="card" style="max-width:420px;margin:32px auto;display:grid;gap:14px"><h2>Entra en tu oficina</h2><p class="dim">El mismo usuario y contraseña de Huchas.</p>
+<label>Email<input id="g-mail" type="email" autocomplete="username" required></label><label>Contraseña<input id="g-pass" type="password" autocomplete="current-password" required></label><p id="gerr" class="s" role="alert"></p><button class="p" id="gbtn">Entrar</button></form>
+<div id="app" hidden>
+
+<style>
+#need{background:var(--y);color:#0b0b0b;border-radius:14px;padding:20px}
+#need li{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid #0b0b0b40}
+#need ul{list-style:none;margin:12px 0 0;padding:0}#need button{border-color:#0b0b0b;flex:none}#need :focus-visible{outline-color:#0b0b0b}
+.room{margin-top:30px}.desks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px;margin-top:12px}
+.desk{display:flex;flex-direction:column;gap:10px;text-align:left;font-weight:400;background:var(--card);border-radius:12px;padding:18px;min-height:190px;border:1px solid transparent}
+.desk .s{margin-top:auto}.st{font-size:13px;font-weight:600;padding:3px 9px;border-radius:6px;border:1px solid #666;white-space:nowrap}
+.st.activo{background:var(--ink);color:#0b0b0b;border-color:var(--ink)}
+</style>
+<section id="v-oficina">
+<div id="need"><h2 id="needh">Te necesitan</h2><ul id="needl"></ul></div>
+<div id="rooms"><p class="empty" style="margin-top:20px">Cargando la oficina…</p></div>
+<div class="row" style="margin-top:22px"><button id="addemp">Añadir empleado</button><span class="dim s">Pausar a alguien aquí no detiene su tarea programada. Para eso, pídeselo a Claude.</span></div>
+</section>
+
+<style>
+#fnew{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}#fnew label:first-child,#fnew .row{grid-column:1/-1}
+@media(max-width:560px){#fnew{grid-template-columns:1fr 1fr}}
+.task.alta{box-shadow:inset 0 0 0 2px var(--y)}.task .txt{margin:8px 0 12px}
+</style>
+<section id="v-encargos" hidden>
+<form id="fnew" class="card"><label>Nuevo encargo<textarea id="n-texto" rows="3" required placeholder="Ej.: 5 ideas de reels sobre cenas de Navidad"></textarea></label>
+<label>Para<select id="n-emp"><option value="contenido">Contenido</option><option value="setter">Setter</option><option value="coach">Coach</option><option value="finanzas">Finanzas</option><option value="desarrollador">Desarrollador</option><option value="director">Director</option></select></label>
+<label>Prioridad<select id="n-pri"><option value="normal">Normal</option><option value="alta">Alta</option></select></label>
+<div class="row"><button class="p">Guardar encargo</button><span class="dim s">No escribas datos de salud de clientes.</span></div></form>
+<div class="row sp" style="margin-top:28px"><h2>Encargos</h2><label class="row s">Ver<select id="filtro" style="width:auto"><option value="abiertos">Abiertos</option><option value="hecho">Hechos</option><option value="todos">Todos</option></select></label></div>
+<div id="tasks" class="stackv"></div>
+</section>
+
+<section id="v-cerebro" hidden>
+<div class="row sp"><div><h2>Lo que saben todos</h2><p class="dim">Cámbialo aquí y los empleados lo leerán antes de trabajar. Los límites de seguridad están en la skill cerebro-dani.</p></div><button id="addsec">Añadir apartado</button></div>
+<div id="brain" class="stackv" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))"></div>
+</section>
+
+<style>.log{display:grid;grid-template-columns:120px 1fr;gap:4px 18px;padding:14px 0;border-top:1px solid var(--line)}@media(max-width:560px){.log{grid-template-columns:1fr}}</style>
+<section id="v-registro" hidden><div class="row sp"><h2>Trabajo hecho</h2><input id="buscar" type="search" placeholder="Buscar" aria-label="Buscar en el registro" style="width:220px"></div><div id="logs" style="margin-top:14px"></div></section>
+</div></main>
+
+<style>
+dialog{width:min(580px,calc(100vw - 24px));max-height:90dvh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid #555;border-radius:14px;padding:22px}
+dialog::backdrop{background:#000b}dialog form{display:grid;gap:14px}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><form id="df"><h2 id="dt"></h2><div id="dfs" style="display:grid;gap:14px"></div><p id="derr" class="s" role="alert"></p>
+<div class="row sp"><div class="row"><button class="p" id="dok">Guardar</button><button type="button" id="dno">Cancelar</button></div><button type="button" id="ddel">Borrar</button></div></form></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const D={empleados:[],encargos:[],decisiones:[],cerebro:[],registro:[]},ready={};let db=null;
+const EST={activo:'Activo',montaje:'Por montar',pausado:'Pausado'},TE={pendiente:'Pendiente',curso:'En curso',hecho:'Hecho'};
+const say=t=>$('msg').textContent=t||'';
+const fecha=v=>{const d=new Date(v);return isNaN(d)?'':d.toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const nom=id=>D.empleados.find(e=>e.id===id)?.nombre||id||'';
+const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+const ord=a=>[...a].sort((x,y)=>(x.orden??99)-(y.orden??99));
+async function write(fn){if(!db){say('Sin conexión con los datos. Vuelve a entrar.');return false}
+ try{await fn();say('');return true}catch(e){say('No se ha podido guardar. Inténtalo otra vez.');return false}}
+
+function draw(){
+ const dec=D.decisiones.filter(d=>!d.respuesta).sort((a,b)=>String(a.creado).localeCompare(String(b.creado)));
+ $('needh').textContent=!ready.decisiones?'Cargando…':dec.length?(dec.length===1?'1 cosa necesita tu respuesta':dec.length+' cosas necesitan tu respuesta'):'Nadie necesita nada de ti';
+ put($('needl'),dec.map(d=>`<li><span class="txt"><b>${esc(nom(d.empleado))}.</b> ${esc(d.pregunta)}</span><button data-a="dec" data-id="${esc(d.id)}">Responder</button></li>`).join(''));
+ if(ready.empleados){const rooms=[...new Set(ord(D.empleados).map(e=>e.donde||'Sin sitio'))];
+ put($('rooms'),rooms.map(r=>`<div class="room"><h2>${esc(r)}</h2><div class="desks">${ord(D.empleados).filter(e=>(e.donde||'Sin sitio')===r).map(e=>{const n=D.encargos.filter(t=>t.empleado===e.id&&t.estado!=='hecho').length;
+ return `<button class="desk" data-a="emp" data-id="${esc(e.id)}"><span class="row sp"><h3>${esc(e.nombre)}</h3><span class="st ${e.estado==='activo'?'activo':''}">${esc(EST[e.estado]||e.estado)}</span></span><span>${esc(e.funcion)}</span><span class="s dim">${esc(e.horario)}<br>${n?n+(n===1?' encargo abierto':' encargos abiertos'):'Sin encargos'}</span></button>`}).join('')}</div></div>`).join('')||'<p class="empty" style="margin-top:20px">Todavía no hay empleados. Añade el primero.</p>')}
+ const f=$('filtro').value,ts=D.encargos.filter(t=>f==='todos'||(f==='hecho')===(t.estado==='hecho')).sort((a,b)=>(b.prioridad==='alta')-(a.prioridad==='alta')||String(b.creado).localeCompare(String(a.creado)));
+ put($('tasks'),ts.map(t=>`<article class="card task ${t.prioridad==='alta'&&t.estado!=='hecho'?'alta':''}"><div class="row sp"><h3>${esc(nom(t.empleado))}</h3><span class="s dim">${esc(TE[t.estado]||t.estado)}${t.prioridad==='alta'?', prioridad alta':''}, ${esc(fecha(t.creado))}</span></div><p class="txt">${esc(t.texto)}</p>${t.resultado?`<p class="txt dim">Resultado: ${esc(t.resultado)}</p>`:''}<div class="row">${t.estado!=='hecho'?`<button class="p" data-a="copy" data-id="${esc(t.id)}">Copiar para Claude</button><button data-a="done" data-id="${esc(t.id)}">Marcar hecho</button>`:`<button data-a="undo" data-id="${esc(t.id)}">Reabrir</button>`}<button data-a="task" data-id="${esc(t.id)}">Editar</button></div></article>`).join('')||`<p class="empty">${ready.encargos?'No hay encargos en esta vista.':'Cargando…'}</p>`);
+ put($('brain'),ord(D.cerebro).map(c=>`<article class="card"><div class="row sp"><h3>${esc(c.titulo)}</h3><button data-a="sec" data-id="${esc(c.id)}">Editar</button></div><p class="txt" style="margin-top:10px">${esc(c.texto)}</p></article>`).join('')||`<p class="empty">${ready.cerebro?'El cerebro está vacío. Añade el primer apartado.':'Cargando…'}</p>`);
+ const q=$('buscar').value.toLowerCase(),ls=[...D.registro].sort((a,b)=>new Date(b.fecha)-new Date(a.fecha)).filter(l=>(nom(l.empleado)+' '+l.hecho).toLowerCase().includes(q));
+ put($('logs'),ls.map(l=>`<div class="log"><span class="dim s">${esc(fecha(l.fecha))}</span><div><b>${esc(nom(l.empleado))}</b><p class="txt">${esc(l.hecho)}</p></div></div>`).join('')||`<p class="empty">${ready.registro?'Sin resultados todavía.':'Cargando…'}</p>`);
+ const s=$('n-emp'),v=s.value;if(D.empleados.length){const h=ord(D.empleados).map(e=>`<option value="${esc(e.id)}">${esc(e.nombre)}</option>`).join('');if(s._h!==h){put(s,h);if([...s.options].some(o=>o.value===v))s.value=v}}
+}
+
+let onSave,onDel;
+function ask(title,fields,save,del){$('dt').textContent=title;$('derr').textContent='';$('ddel').hidden=!del;$('ddel').textContent='Borrar';onSave=save;onDel=del;
+ $('dfs').innerHTML=fields.map(f=>`<label>${esc(f.l)}${f.o?`<select id="f-${f.k}">${Object.entries(f.o).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('')}</select>`:f.r?`<textarea id="f-${f.k}" rows="${f.r}"></textarea>`:`<input id="f-${f.k}">`}</label>`).join('');
+ fields.forEach(f=>{const e=$('f-'+f.k);e.value=f.v??'';e.required=!!f.q});$('df')._k=fields.map(f=>f.k);$('dlg').showModal()}
+$('df').onsubmit=async e=>{e.preventDefault();const o={};for(const k of $('df')._k)o[k]=$('f-'+k).value.trim();$('dok').disabled=true;const ok=await write(()=>onSave(o));$('dok').disabled=false;if(ok)$('dlg').close();else $('derr').textContent='No se ha guardado. Tu texto sigue aquí.'};
+$('dno').onclick=()=>$('dlg').close();
+$('ddel').onclick=async()=>{if($('ddel').textContent==='Borrar'){$('ddel').textContent='Confirmar borrado';return}if(await write(onDel))$('dlg').close()};
+
+const empForm=e=>ask(e?e.nombre:'Nuevo empleado',[{k:'nombre',l:'Nombre',v:e?.nombre,q:1},{k:'funcion',l:'Qué hace',v:e?.funcion,r:2},{k:'estado',l:'Estado',v:e?.estado||'montaje',o:EST},{k:'horario',l:'Horario',v:e?.horario},{k:'donde',l:'Dónde trabaja',v:e?.donde||'En la nube'},{k:'autonomia',l:'Qué puede hacer solo y qué necesita tu visto bueno',v:e?.autonomia,r:4}],
+ o=>e?db.doc('empleados/'+e.id).update(o):db.collection('empleados').add({...o,orden:D.empleados.length+1}),e&&(()=>db.doc('empleados/'+e.id).delete()));
+const secForm=c=>ask(c?c.titulo:'Nuevo apartado',[{k:'titulo',l:'Título',v:c?.titulo,q:1},{k:'texto',l:'Contenido',v:c?.texto,r:12,q:1}],
+ o=>c?db.doc('cerebro/'+c.id).update(o):db.collection('cerebro').add({...o,orden:D.cerebro.length+1}),c&&(()=>db.doc('cerebro/'+c.id).delete()));
+$('addemp').onclick=()=>empForm();$('addsec').onclick=()=>secForm();
+
+document.querySelector('main').addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a,get=c=>D[c].find(x=>x.id===id);
+ if(a==='emp')empForm(get('empleados'));
+ if(a==='sec')secForm(get('cerebro'));
+ if(a==='dec'){const d=get('decisiones');ask(d.pregunta,[{k:'respuesta',l:'Tu respuesta',r:4,q:1}],o=>db.doc('decisiones/'+id).update({...o,respondido:new Date().toISOString()}),()=>db.doc('decisiones/'+id).delete())}
+ if(a==='task'){const t=get('encargos');ask('Editar encargo',[{k:'texto',l:'Encargo',v:t.texto,r:4,q:1},{k:'empleado',l:'Para',v:t.empleado,o:Object.fromEntries(ord(D.empleados).map(e=>[e.id,e.nombre]))},{k:'prioridad',l:'Prioridad',v:t.prioridad,o:{normal:'Normal',alta:'Alta'}},{k:'estado',l:'Estado',v:t.estado,o:TE},{k:'resultado',l:'Resultado',v:t.resultado,r:3}],o=>db.doc('encargos/'+id).update(o),()=>db.doc('encargos/'+id).delete())}
+ if(a==='done')write(()=>db.doc('encargos/'+id).update({estado:'hecho'}));
+ if(a==='undo')write(()=>db.doc('encargos/'+id).update({estado:'pendiente'}));
+ if(a==='copy'){const t=get('encargos'),x=`Trabaja como el empleado "${nom(t.empleado)}" de mi Oficina IA. Carga la skill cerebro-dani y lee el panel "Oficina IA" antes de empezar.\n\nEncargo (id ${t.id}): ${t.texto}\n\nAl terminar, marca el encargo como hecho en el panel con un resumen del resultado y añade una línea al registro.`;
+  try{await navigator.clipboard.writeText(x);b.textContent='Copiado, pégalo en Claude'}catch(e){ask('Copia este texto',[{k:'copia',l:'Selecciona y copia',v:x,r:10}],async()=>{})}}
+});
+$('fnew').onsubmit=async e=>{e.preventDefault();const t=$('n-texto').value.trim();if(!t)return;const b=e.submitter;if(b)b.disabled=true;
+ if(await write(()=>db.collection('encargos').add({texto:t,empleado:$('n-emp').value,prioridad:$('n-pri').value,estado:'pendiente',resultado:'',creado:new Date().toISOString()}))){$('n-texto').value='';$('n-pri').value='normal'}if(b)b.disabled=false};
+$('filtro').onchange=draw;$('buscar').oninput=draw;
+
+const V=['oficina','encargos','cerebro','registro'];
+function route(){const h=location.hash.slice(1),v=V.includes(h)?h:'oficina';V.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+addEventListener('hashchange',route);route();draw();
+
+const sb=supabase.createClient('https://incebfhnxkapunrovybi.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImluY2ViZmhueGthcHVucm92eWJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5MDY5ODIsImV4cCI6MjEwOTQ4Mjk4Mn0.CM9KxjdL2AGhsnNZWChYyY_KkNr6PJ0vz8qYvIu0LQE',{auth:{storageKey:'oficina-sb-auth'}});
+const T=()=>sb.from('oficina'),ok=r=>{if(r.error)throw r.error;return r.data};
+let last=0,timer;
+async function load(){const n=++last;try{const rows=ok(await T().select('coleccion,id,datos').order('actualizado',{ascending:false}).limit(1000));if(n!==last)return;
+ for(const c in D){D[c]=rows.filter(r=>r.coleccion===c).map(r=>({...r.datos,id:r.id}));ready[c]=1}if($('msg').textContent.startsWith('Los datos'))say('');draw()}
+ catch(e){if(n===last)say('Los datos no se han podido cargar. Lo intento de nuevo en un momento.')}}
+const store={collection:c=>({add:async d=>{ok(await T().insert({coleccion:c,id:crypto.randomUUID(),datos:d}));await load()}}),
+ doc:p=>{const[c,id]=p.split('/');return{
+  update:async d=>{const cur=ok(await T().select('datos').eq('coleccion',c).eq('id',id).single());ok(await T().update({datos:{...cur.datos,...d},actualizado:new Date().toISOString()}).eq('coleccion',c).eq('id',id).select('id').single());await load()},
+  delete:async()=>{ok(await T().delete().eq('coleccion',c).eq('id',id));await load()}}}};
+function session(u){const on=!!u;$('gate').hidden=on;$('gate').style.display=on?'none':'grid';$('app').hidden=!on;$('salir').hidden=!on;document.querySelector('nav').hidden=!on;document.querySelector('nav').style.display=on?'':'none';
+ clearInterval(timer);if(on){db=store;load();timer=setInterval(()=>document.hidden||load(),30000)}else{db=null;last++;for(const c in D){D[c]=[];delete ready[c]}say('');draw()}}
+let uid;sb.auth.onAuthStateChange((e,s)=>{const u=s?.user?.id;if(u===uid&&e!=='INITIAL_SESSION')return;uid=u;setTimeout(()=>session(u))});
+$('gate').onsubmit=async e=>{e.preventDefault();$('gbtn').disabled=true;$('gerr').textContent='';const{error}=await sb.auth.signInWithPassword({email:$('g-mail').value.trim(),password:$('g-pass').value}).catch(error=>({error}));$('gbtn').disabled=false;
+ if(error)$('gerr').textContent=error.code==='invalid_credentials'?'Email o contraseña incorrectos.':'No se ha podido entrar. Revisa la conexión.';else $('g-pass').value=''};
+$('salir').onclick=()=>sb.auth.signOut({scope:'local'});
+addEventListener('visibilitychange',()=>{if(!document.hidden&&db)load()});
+}</script>
+</body></html>
