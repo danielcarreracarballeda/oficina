@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Oficina IA</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0b0b0b">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--side:#121212;--card:#1a1a1a;--card2:#232323;--line:#2e2e2e;--ink:#f6f6f3;--dim:#b3b3ac;--y:#ffd400}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:30px;line-height:1.1;letter-spacing:-.04em;font-weight:800}
+h2{font-size:18px;letter-spacing:-.025em;line-height:1.3}h3{font-size:16px;letter-spacing:-.02em}
+.dim{color:var(--dim)}.s{font-size:14px}.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid #444;border-radius:10px;background:transparent;font-weight:600;cursor:pointer}
+button:hover{border-color:var(--dim)}button.p{background:var(--y);border-color:var(--y);color:#0b0b0b}button:disabled{opacity:.5}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;background:#0b0b0b;border:1px solid #555;border-radius:10px}
+textarea{resize:vertical}label{display:block;font-size:14px;font-weight:600}label>*{margin-top:5px;font-weight:400;font-size:16px}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
+.empty{padding:20px;border:1px dashed #555;border-radius:16px;color:var(--dim)}
+#msg{background:#3a1512;padding:12px 16px;border-radius:10px;margin-bottom:16px}#msg:empty{display:none}
+.logo{font-size:17px;letter-spacing:-.06em}
+
+/* Estructura */
+#side{position:fixed;inset:0 auto 0 0;width:248px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:24px 14px calc(16px + env(safe-area-inset-bottom));z-index:20;overflow-y:auto}
+#side .brand{padding:0 10px 22px}#side .brand strong{display:block;font-size:22px;letter-spacing:-.04em;font-weight:800;line-height:1.2}
+nav{display:grid;gap:4px}
+nav a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:10px;color:var(--dim);text-decoration:none;font-weight:600}
+nav a:hover{background:var(--card2);color:var(--ink)}
+nav a[aria-current]{background:var(--y);color:#0b0b0b}
+nav svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.num{margin-left:auto;font-size:13px;font-weight:700;min-width:24px;text-align:center;padding:1px 7px;border-radius:99px;background:var(--y);color:#0b0b0b}
+nav a[aria-current] .num{background:#0b0b0b;color:var(--y)}
+#salir{margin-top:auto}
+#top,#veil{display:none}
+main{padding:36px max(20px,3vw) 80px}
+body.in main{margin-left:248px}
+main>div,#app>section{max-width:1160px}
+.head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:24px}
+.head p{margin-top:4px}
+.block{margin-top:32px}.block>h2{margin-bottom:12px}
+@media(max-width:860px){
+ body.in #top{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px}
+ #top button{padding:8px 12px;display:flex;align-items:center;gap:8px}
+ #side{transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility .2s;width:min(280px,84vw)}
+ .menu #side{transform:none;visibility:visible}
+ .menu #veil{display:block;position:fixed;inset:0;background:#000a;z-index:15}
+ body.in main{margin-left:0}main{padding-top:22px}h1{font-size:26px}
+}
+
+/* Burbujas */
+.bubs{display:grid;gap:12px}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.msg{display:flex;gap:10px;align-items:flex-start}
+.av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:1px solid #444;font-weight:700;font-size:15px}
+.bub{background:var(--card);border-radius:6px 18px 18px 18px;padding:14px 16px;flex:1}
+.bub.plain{border-radius:18px}
+.bub.need{box-shadow:inset 0 0 0 2px var(--y)}
+.bub.me{background:var(--y);color:#0b0b0b;border-radius:18px 6px 18px 18px;flex:0 1 auto;max-width:85%;margin-left:auto}
+.bub .lab{font-weight:700;display:block;margin-bottom:2px}
+.bub .act{margin-top:12px}
+.n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--y);color:#0b0b0b;font-weight:800;font-size:14px;display:grid;place-items:center}
+.talk{display:grid;gap:10px}
+
+/* Encargos */
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.col>h2{display:flex;gap:8px;align-items:center;margin-bottom:12px}.col>h2 span{color:var(--dim);font-weight:500}
+@media(max-width:1080px){.board{grid-template-columns:1fr}}
+.task{display:block;width:100%;text-align:left;font-weight:400;background:var(--card);border:1px solid transparent;border-radius:16px;padding:14px 16px}
+.task .clip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:6px 0 8px}
+.tag{font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid #666;white-space:nowrap}
+.tag.y{background:var(--y);border-color:var(--y);color:#0b0b0b}.tag.w{background:var(--ink);border-color:var(--ink);color:#0b0b0b}
+
+/* Equipo */
+.desks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.desk{display:flex;flex-direction:column;gap:10px;text-align:left;font-weight:400;background:var(--card);border-radius:18px;padding:16px;border:1px solid transparent}
+.desk .row{flex-wrap:nowrap}.desk h3{flex:1}.desk .foot{margin-top:auto}.clip2{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+
+/* Interactivo */
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;flex:none}
+.chips .dot{margin-right:7px}
+.cols{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px}.cols .s{margin-right:4px}
+.cols .c{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;border:4px solid var(--bg);cursor:pointer}
+.cols .c[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.cols .otro{position:relative;display:grid;place-items:center;background:var(--card2);font-size:18px}
+.cols .otro input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;opacity:0;cursor:pointer}.cols .otro:focus-within{outline:3px solid var(--y)}
+.chk{flex:none;width:44px;height:44px;min-height:44px;padding:0;border:0;display:grid;place-items:center;border-radius:50%}
+.chk::before{content:'';width:26px;height:26px;border-radius:50%;border:2px solid var(--y);display:grid;place-items:center;font-size:15px;font-weight:800;line-height:22px}
+.chk:hover::before{background:#ffd40033}.chk.on::before{content:'✓';background:var(--y);color:#0b0b0b}
+.chk+.bub,.chk+.task{align-self:center}.done .txt,.done .clip{text-decoration:line-through;color:var(--dim)}
+.sw{display:inline-flex;align-items:center;gap:10px;border-radius:99px;padding:6px 16px 6px 8px;white-space:nowrap}
+.sw i{width:46px;height:28px;border-radius:99px;background:#555;position:relative;flex:none;transition:background .15s}
+.sw i::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw[aria-checked=true] i{background:var(--y)}.sw[aria-checked=true] i::after{transform:translateX(18px);background:#0b0b0b}
+.desk .open{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:10px;flex:1}.desk .open:focus-visible{outline:3px solid var(--y);outline-offset:4px;border-radius:8px}
+.desk:hover{border-color:#555}
+.fold>summary{cursor:pointer;font-weight:600;padding:10px 0;margin-top:8px}
+.say{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-top:20px;border-top:1px solid var(--line)}
+.say .in{display:flex;gap:10px;align-items:flex-end}.say textarea{flex:1;border-radius:18px;resize:none}
+.nota{margin:12px 0 20px}.lanz:empty{display:none}
+
+/* Registro */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chips button{border-radius:99px;min-height:40px;padding:6px 14px;font-size:14px}.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#0b0b0b}
+.day{font-size:14px;color:var(--dim);font-weight:600;margin:24px 0 10px}
+.bub summary{cursor:pointer;list-style:none;display:grid;gap:3px}.bub summary::-webkit-details-marker{display:none}
+.bub summary .prev{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bub details[open] .prev{display:none}.bub summary .more::after{content:'Ver completo'}.bub details[open] .more::after{content:'Cerrar'}
+.more{text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:600}
+.parts{display:grid;gap:8px;margin-top:12px}.part{background:var(--card2);border-radius:12px;padding:10px 13px}.part.need{box-shadow:inset 0 0 0 2px var(--y)}
+.part ol{margin:4px 0 0;padding-left:22px}
+
+dialog{width:min(680px,calc(100vw - 24px));max-height:90dvh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid #555;border-radius:18px;padding:22px}
+dialog::backdrop{background:#000b}dialog form,#vb{display:grid;gap:14px}
+.res{background:var(--card2);border-radius:14px;padding:14px 16px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<aside id="side" hidden>
+<div class="brand"><strong>Oficina IA</strong><span class="logo dim">dani.<b>trainer_</b></span></div>
+<nav aria-label="Apartados">
+<a href="#oficina"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
+<a href="#mensajes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>Preguntas<span class="num" id="c-mensajes" hidden></span></a>
+<a href="#encargos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Encargos<span class="num" id="c-encargos" hidden></span></a>
+<a href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M18 15a7 7 0 0 1 4 6"/></svg>Equipo</a>
+<a href="#cerebro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a4 4 0 0 1 4 4v12H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg>Cerebro</a>
+<a href="#registro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Registro</a>
+</nav>
+<button id="salir">Salir</button>
+</aside>
+<div id="veil"></div>
+<div id="top"><button id="menu" aria-controls="side" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menú</button><b id="topt"></b></div>
+
+<main><div id="msg" role="status"></div>
+<form id="gate" class="bub plain" style="max-width:420px;margin:32px auto;display:grid;gap:14px"><h1>Entra en tu oficina</h1><p class="dim">El mismo usuario y contraseña de Huchas.</p>
+<label>Email<input id="g-mail" type="email" autocomplete="username" required></label><label>Contraseña<input id="g-pass" type="password" autocomplete="current-password" required></label><p id="gerr" class="s" role="alert"></p><button class="p" id="gbtn">Entrar</button></form>
+<div id="app" hidden>
+
+<section id="v-oficina">
+<div class="head"><div><h1>Inicio</h1><p class="dim" id="resf"></p></div><button class="p" data-a="new">Nuevo encargo</button></div>
+<div id="home"></div>
+</section>
+
+<section id="v-mensajes" hidden>
+<div class="head"><div><h1>Preguntas</h1><p class="dim">Lo que el equipo te pregunta y lo que has contestado.</p></div></div>
+<div id="decs"></div>
+</section>
+
+<section id="v-encargos" hidden>
+<div class="head"><h1>Encargos</h1><button class="p" data-a="new">Nuevo encargo</button></div>
+<p id="lanz" class="s lanz" role="status" style="margin-bottom:14px"></p>
+<div class="chips" id="fe" role="group" aria-label="Filtrar por empleado"></div>
+<div id="tasks" class="board" style="margin-top:16px"></div>
+</section>
+
+<section id="v-equipo" hidden>
+<div class="head"><div><h1>Equipo</h1><p class="dim">Toca a alguien para ver sus comentarios y escribirle.</p></div><button id="addemp">Añadir empleado</button></div>
+<div id="rooms"></div>
+</section>
+
+<section id="v-sala" hidden>
+<div class="head"><div class="row" style="flex-wrap:nowrap;gap:14px;align-items:flex-start"><span id="sa" style="flex:none"></span><div><h1 id="sn">Empleado</h1><p class="dim" id="sf"></p></div></div><div class="row" id="sc"></div></div>
+<div id="se" class="nota"></div>
+<div id="st" class="bubs"></div>
+<form id="say" class="say"><p id="sw" class="s dim" style="margin-bottom:8px"></p><p class="s lanz" role="status" style="margin-bottom:8px"></p>
+<div class="in"><textarea id="s-texto" rows="2" required aria-label="Tu mensaje" placeholder="Escríbele algo"></textarea><button class="p">Enviar</button></div></form>
+</section>
+
+<section id="v-cerebro" hidden>
+<div class="head"><div><h1>Cerebro</h1><p class="dim">Lo que saben todos. Lo leen antes de trabajar. Los límites de seguridad están en la skill cerebro-dani.</p></div><button id="addsec">Añadir apartado</button></div>
+<div id="brain" class="bubs two"></div>
+</section>
+
+<section id="v-registro" hidden>
+<div class="head"><h1>Registro</h1><input id="buscar" type="search" placeholder="Buscar" aria-label="Buscar en el registro" style="width:min(260px,100%)"></div>
+<div class="chips" id="fr" role="group" aria-label="Filtrar por empleado"></div>
+<div id="logs"></div>
+</section>
+</div></main>
+
+<dialog id="dlg" aria-labelledby="dt"><form id="df"><h2 id="dt"></h2><div id="dfs" style="display:grid;gap:14px"></div><p id="derr" class="s" role="alert"></p>
+<div class="row sp"><div class="row"><button class="p" id="dok">Guardar</button><button type="button" id="dno">Cancelar</button></div><button type="button" id="ddel">Borrar</button></div></form></dialog>
+
+<dialog id="nue" aria-labelledby="nt"><form id="fnew"><h2 id="nt">Nuevo encargo</h2>
+<label>Qué necesitas<textarea id="n-texto" rows="4" required placeholder="Ej.: 5 ideas de reels sobre cenas de Navidad"></textarea></label>
+<label>Para<select id="n-emp"><option value="contenido">Contenido</option></select></label>
+<label>Prioridad<select id="n-pri"><option value="normal">Normal</option><option value="alta">Alta</option></select></label>
+<p class="dim s">No escribas datos de salud de clientes.</p><p id="nerr" class="s" role="alert"></p>
+<div class="row"><button class="p" value="ya">Hacer ahora</button><button value="luego">Guardar para luego</button><button type="button" id="nno">Cancelar</button></div></form></dialog>
+
+<dialog id="ver" aria-labelledby="vt"><div id="vb"></div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const D={empleados:[],encargos:[],decisiones:[],cerebro:[],registro:[]},ready={};let db=null;
+const abre={};let filE='',filR='',verId=null;
+const EST={activo:'Activo',montaje:'Por montar',pausado:'Pausado'},TE={pendiente:'Pendiente',curso:'En curso',hecho:'Hecho'};
+const lz=t=>document.querySelectorAll('.lanz').forEach(e=>e.textContent=t);
+const say=t=>$('msg').textContent=t||'';
+const fecha=v=>{const d=new Date(v);return isNaN(d)?'':d.toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const hora=v=>{const d=new Date(v);return isNaN(d)?'':d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})};
+const dia=v=>{const d=new Date(v);if(isNaN(d))return 'Sin fecha';const h=new Date(),a=new Date();a.setDate(a.getDate()-1);const t=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});return d.toDateString()===h.toDateString()?'Hoy, '+t:d.toDateString()===a.toDateString()?'Ayer, '+t:t[0].toUpperCase()+t.slice(1)};
+const nom=id=>D.empleados.find(e=>e.id===id)?.nombre||id||'';
+const PAL=[['#5aa9ff','Azul'],['#ff7ab8','Rosa'],['#4fd08a','Verde'],['#b79bff','Morado'],['#ff9a4d','Naranja'],['#3fd3d6','Turquesa'],['#ff7a70','Rojo'],['#ffd400','Amarillo'],['#c6e05a','Lima'],['#d8d8d2','Gris']];
+const DEF={coach:0,setter:1,finanzas:2,contenido:3,desarrollador:4,analista:5,director:6};
+const col=id=>{const c=D.empleados.find(e=>e.id===id)?.color;if(/^#[0-9a-f]{6}$/i.test(c||''))return c;const s=String(id||'');return PAL[DEF[s]??[...s].reduce((a,x)=>a+x.charCodeAt(0),0)%PAL.length][0]};
+const tinta=c=>{const[r,g,b]=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b>.18?'#0b0b0b':'#fff'};
+const dot=id=>`<span class="dot" style="background:${col(id)}" aria-hidden="true"></span>`;
+const colH=e=>{const c=col(e.id),m=PAL.some(p=>p[0]===c);return `<div class="cols" role="group" aria-label="Color de ${esc(e.nombre)}"><span class="s dim">Color</span>${PAL.map(([h,n])=>`<button class="c" data-a="color" data-id="${esc(e.id)}" data-c="${h}" style="background:${h}" aria-label="${n}" title="${n}" aria-pressed="${h===c}"></button>`).join('')}<label class="c otro" title="Otro color" style="${m?'':`background:${c}`}"><input type="color" value="${c}" data-id="${esc(e.id)}" aria-label="Otro color">${m?'+':''}</label></div>`};
+const av=id=>`<span class="av" style="background:${col(id)};border-color:${col(id)};color:${tinta(col(id))}" aria-hidden="true">${esc((nom(id)||'?')[0].toUpperCase())}</span>`;
+const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+const ord=a=>[...a].sort((x,y)=>(x.orden??99)-(y.orden??99));
+const rec=(a,k)=>[...a].sort((x,y)=>new Date(y[k])-new Date(x[k]));
+async function write(fn){if(!db){say('Sin conexión con los datos. Vuelve a entrar.');return false}
+ try{await fn();say('');return true}catch(e){say('No se ha podido guardar. Inténtalo otra vez.');return false}}
+
+/* Separa un informe en partes: "Hecho: ...", "Pendiente: ...", "Necesito de ti:" con lista */
+function partes(t){const g=[];for(const l of String(t||'').split('\n').map(x=>x.trim()).filter(Boolean)){
+  const it=l.match(/^(?:\d+[.)]|[-•])\s+(.*)$/),last=g[g.length-1];
+  if(it&&last){last.items.push(it[1]);continue}
+  const m=l.match(/^(\p{Lu}.*?):(?:\s+(.*))?$/u),lab=m&&m[1].replace(/\s*\(.*\)$/,'');
+  if(m&&lab.split(/\s+/).length<=7){const nota=m[1].slice(lab.length).trim();const x=[nota,m[2]].filter(Boolean).join(' ');g.push({lab,text:x.charAt(0).toUpperCase()+x.slice(1),items:[]})}
+  else g.push({lab:'',text:l,items:[]})}
+ return g}
+const esNeed=p=>/^necesit/i.test(p.lab);
+const parteH=p=>`<div class="part ${esNeed(p)?'need':''}">${p.lab?`<b>${esc(p.lab)}</b>`:''}${p.text?`<p class="txt">${esc(p.text)}</p>`:''}${p.items.length?`<ol>${p.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ol>`:''}</div>`;
+const decH=d=>`<div class="msg">${av(d.empleado)}<div class="bub need"><span class="lab">${esc(nom(d.empleado))}</span><p class="txt">${esc(d.pregunta)}</p><div class="act"><button class="p" data-a="dec" data-id="${esc(d.id)}">Responder</button></div></div></div>`;
+const taskH=t=>`<button class="task" data-a="ver" data-id="${esc(t.id)}"><span class="row sp"><h3>${dot(t.empleado)}${esc(nom(t.empleado))}</h3>${t.prioridad==='alta'&&t.estado!=='hecho'?'<span class="tag y">Alta</span>':''}</span><span class="clip">${esc(t.texto)}</span><span class="s dim">${esc(fecha(t.creado))}${t.resultado?' · Con resultado':''}</span></button>`;
+const deskH=(e,b)=>`<div class="desk"><button class="open" data-a="sala" data-id="${esc(e.id)}"><span class="row">${av(e.id)}<h3>${esc(e.nombre)}</h3></span>${b}</button><div>${swH(e)}${sinConf(e)?`<p class="s dim" style="margin-top:6px">${e.visto?'Sin confirmar por el Setter':'Sin conectar todavía'}</p>`:''}</div></div>`;
+const chips=(el,v,a)=>put(el,[['','Todos'],...ord(D.empleados).map(e=>[e.id,e.nombre])].map(([k,n])=>`<button data-a="${a}" data-id="${esc(k)}" aria-pressed="${k===v}">${k?dot(k):''}${esc(n)}</button>`).join(''));
+const num=(id,n)=>{$(id).hidden=!n;$(id).textContent=n};
+
+const esMsg=t=>t.tipo==='mensaje';
+const NOTA=e=>'Mensaje de Dani en el chat del panel. Contesta en resultado, breve y en primera persona como este empleado, con lo que conste en el registro. No inventes.'+(e==='setter'?' Si pide hacer algo en Instagram, no lo hagas tú: deja el estado en curso, añade espera:"setter" a datos y pon en resultado que queda para la próxima pasada del Setter.':'');
+const MANUAL=`Desde hoy te controlo desde mi web Oficina IA. En CADA pasada, antes de abrir Instagram, haz esto con el conector Supabase (execute_sql, proyecto incebfhnxkapunrovybi, tabla public.oficina, solo filas con user_id = '1117c0e4-434c-4af2-9355-7f9c80d9a612'):
+
+1. Lee empleados/setter y mira datos->>'estado'.
+2. Confirma que lo has visto: datos = datos || jsonb_build_object('visto', jsonb_build_object('estado', datos->>'estado', 'cuando', now())), actualizado = now().
+3. Si es "pausado": no escribas a nadie ni abras Instagram. Reprograma la próxima pasada en 10 minutos para volver a mirar el estado, sin avisarme.
+4. Si es "activo": sigue como siempre. Además, lee los encargos con empleado "setter", espera "setter" y estado distinto de "hecho". Son mensajes míos: hazlos dentro de tu manual y tus límites, escribe la respuesta en resultado y pon estado "hecho". Si no puedes, dilo en resultado.
+
+Si Supabase falla, reintenta una vez y sigue con el último estado que leíste. Incluye estas instrucciones en el texto de cada pasada que programes, para no perderlas. En la tabla, leads solo con iniciales y nada de datos de salud.`;
+const swH=e=>`<button class="sw" role="switch" aria-checked="${e.estado==='activo'}" data-a="sw" data-id="${esc(e.id)}" aria-label="${esc(e.nombre)} activo"><i></i>${esc(EST[e.estado]||e.estado)}</button>`;
+const sinConf=e=>e.id==='setter'&&e.visto?.estado!==e.estado;
+function efecto(e){
+ if(e.id==='setter')return !e.visto?'El interruptor todavía no controla al Setter. Copia las instrucciones y pégalas una vez en su chat.':sinConf(e)?`Orden guardada. Falta que el Setter la confirme en su próxima pasada. Si el ordenador está apagado, no la verá hasta que lo enciendas.`:`El Setter confirmó que está ${e.estado==='pausado'?'en pausa':'activo'} (${fecha(e.visto.cuando)}).`;
+ if(e.id==='coach')return 'El interruptor frena sus encargos y mensajes. Su informe del lunes sigue programado aunque lo pauses.';
+ if(e.id==='director')return e.estado==='pausado'?'En pausa no hay resúmenes, encargos ni respuestas en los chats.':'Si lo pausas, se paran los resúmenes, los encargos y las respuestas en los chats.';
+ return e.estado==='pausado'?'En pausa: no se harán sus encargos ni contestará.':'Si lo pausas, no se harán sus encargos ni contestará.'}
+const regH=(l,conDia)=>{const p=partes(l.hecho),corto=String(l.hecho||'').length<180&&p.length<2,cab=`<span class="row sp"><b>${esc(nom(l.empleado))}${l.tipo?` <span class="dim s" style="font-weight:500">${esc(l.tipo)}</span>`:''}</b><span class="dim s">${esc(conDia?fecha(l.fecha):hora(l.fecha))}</span></span>`;
+ return `<div class="msg">${av(l.empleado)}<div class="bub">${corto?`${cab}<p class="txt">${esc(l.hecho)}</p>`:`<details data-k="${esc(l.id)}" ${abre[l.id]?'open':''}><summary>${cab}<span class="prev">${esc(l.hecho)}</span><span class="more"></span></summary><div class="parts">${p.map(parteH).join('')}</div></details>`}</div></div>`};
+const conCheck=t=>`<div class="msg ${t.estado==='hecho'?'done':''}" style="gap:4px"><button class="chk ${t.estado==='hecho'?'on':''}" data-a="${t.estado==='hecho'?'undo':'done'}" data-id="${esc(t.id)}" aria-label="${t.estado==='hecho'?'Reabrir':'Marcar como hecho'}: ${esc(String(t.texto).slice(0,60))}"></button>${taskH(t)}</div>`;
+let sala=null;
+function drawSala(){if(!sala)return;const e=D.empleados.find(x=>x.id===sala);
+ if(!e){$('sn').textContent=ready.empleados?'No existe':'Cargando…';$('say').hidden=true;['sa','sc','se','st'].forEach(i=>put($(i),''));$('sf').textContent='';return}
+ $('say').hidden=false;$('sn').textContent=$('topt').textContent=e.nombre;$('sf').textContent=e.funcion||'';
+ put($('sa'),av(e.id));
+ put($('sc'),swH(e)+`<button data-a="emp" data-id="${esc(e.id)}">Editar ficha</button>`);
+ put($('se'),`<p class="s dim">${esc(efecto(e))}</p>${e.id==='setter'&&!e.visto?'<button style="margin-top:10px" data-a="manual">Copiar instrucciones para el Setter</button>':''}${colH(e)}`);
+ const dir=D.empleados.find(x=>x.id==='director');
+ $('sw').textContent=e.estado==='pausado'?`${e.nombre} está en pausa. Actívalo para que conteste.`:dir?.estado==='pausado'?'El Director está en pausa y es quien pasa los mensajes. Actívalo para tener respuesta.':'Suele contestar en uno o dos minutos. No escribas datos de salud de clientes.';
+ const it=[...D.registro.filter(l=>l.empleado===sala).map(l=>({f:l.fecha,h:regH(l,true)})),
+  ...D.decisiones.filter(d=>d.empleado===sala).map(d=>({f:d.creado,h:d.respuesta?`<div class="talk"><div class="msg">${av(sala)}<div class="bub"><p class="txt">${esc(d.pregunta)}</p></div></div><div class="bub me"><p class="txt">${esc(d.respuesta)}</p></div></div>`:decH(d)})),
+  ...D.encargos.filter(t=>t.empleado===sala).map(t=>({f:t.creado,h:esMsg(t)?`<div class="talk"><div class="bub me"><p class="txt">${esc(t.texto)}</p><span class="s">${esc(fecha(t.creado))}</span></div><div class="msg">${av(sala)}<div class="bub"><p class="txt ${t.resultado?'':'dim'}">${esc(t.resultado||(t.estado==='hecho'?'Sin respuesta.':'Esperando respuesta…'))}</p>${t.resultado&&t.estado!=='hecho'?'<p class="s dim" style="margin-top:6px">Sin terminar</p>':''}</div></div></div>`:conCheck(t)}))
+ ].sort((a,b)=>new Date(a.f)-new Date(b.f)).slice(-30);
+ const el=$('st'),old=el._h,abajo=innerHeight+scrollY>document.body.scrollHeight-160;put(el,it.map(x=>x.h).join('')||`<div class="empty"><p>${esc(e.nombre)} todavía no ha comentado nada.</p></div>`);
+ if(el._h!==old&&(el._s!==sala||abajo)){el._s=sala;requestAnimationFrame(()=>scrollTo(0,document.body.scrollHeight))}}
+
+function draw(){
+ const dec=D.decisiones.filter(d=>!d.respuesta).sort((a,b)=>String(a.creado).localeCompare(String(b.creado)));
+ const open=D.encargos.filter(t=>t.estado!=='hecho'&&!esMsg(t));
+ num('c-mensajes',dec.length);num('c-encargos',open.length);
+
+ const rs=rec(D.registro.filter(l=>l.tipo==='resumen'),'fecha')[0],ps=rs?partes(rs.hecho):[];
+ $('resf').textContent=rs?'Último resumen: '+fecha(rs.fecha):'';
+ const ya=rs?.hechas_por_dani||[],todo=ps.filter(esNeed).flatMap(p=>[p.text,...p.items].filter(Boolean)),needs=todo.filter(n=>!ya.includes(n)),listo=todo.filter(n=>ya.includes(n)),rest=ps.filter(p=>!esNeed(p));
+ const tick=(n,on)=>`<div class="msg ${on?'done':''}" style="gap:4px"><button class="chk ${on?'on':''}" data-a="tick" data-id="${esc(rs.id)}" data-t="${esc(n)}" aria-label="${on?'Desmarcar':'Marcar como hecho'}: ${esc(n.slice(0,60))}"></button><div class="bub"><p class="txt">${esc(n)}</p></div></div>`;
+ put($('home'),!ready.registro?'<p class="empty">Cargando la oficina…</p>':
+  `<h2 style="margin-bottom:12px">Necesitan algo de ti</h2><div class="bubs two">${dec.map(decH).join('')}${needs.map(n=>tick(n)).join('')}</div>${dec.length||needs.length?'':'<p class="empty">Todo al día. Nadie necesita nada de ti.</p>'}${listo.length?`<details class="fold" data-k="listo" ${abre.listo?'open':''}><summary>Hechas (${listo.length})</summary><div class="bubs two">${listo.map(n=>tick(n,1)).join('')}</div></details>`:''}`+
+  (rest.length?`<div class="block"><h2>Cómo va</h2><div class="bubs two">${rest.map(p=>`<div class="bub plain">${p.lab?`<span class="lab">${esc(p.lab)}</span>`:''}<p class="txt">${esc(p.text)}</p>${p.items.length?`<ol>${p.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ol>`:''}</div>`).join('')}</div></div>`:'')+
+  `<div class="block"><h2>Encargos abiertos</h2>${open.length?`<div class="bubs two">${rec(open,'creado').slice(0,4).map(conCheck).join('')}</div>`:'<p class="empty">No hay encargos abiertos.</p>'}</div>`+
+  `<div class="block"><h2>Qué dice cada uno</h2><div class="desks">${ord(D.empleados).map(e=>{const l=rec(D.registro.filter(x=>x.empleado===e.id),'fecha')[0];return deskH(e,l?`<span class="clip2">${esc(l.hecho)}</span><span class="s dim foot">${esc(fecha(l.fecha))}</span>`:'<span class="dim foot">Todavía no ha comentado nada.</span>')}).join('')}</div></div>`);
+
+ const resp=rec(D.decisiones.filter(d=>d.respuesta),'respondido');
+ put($('decs'),!ready.decisiones?'<p class="empty">Cargando…</p>':
+  `<h2 style="margin-bottom:12px">Por responder</h2>${dec.length?`<div class="bubs">${dec.map(decH).join('')}</div>`:'<p class="empty">No tienes preguntas pendientes.</p>'}`+
+  (resp.length?`<div class="block"><h2>Respondidas</h2><div class="bubs" style="gap:28px">${resp.map(d=>`<div class="talk"><div class="msg">${av(d.empleado)}<div class="bub"><span class="lab">${esc(nom(d.empleado))}</span><p class="txt">${esc(d.pregunta)}</p></div></div><div class="bub me"><p class="txt">${esc(d.respuesta)}</p><span class="s">${esc(fecha(d.respondido))}</span></div></div>`).join('')}</div></div>`:''));
+
+ chips($('fe'),filE,'fe');chips($('fr'),filR,'fr');
+ const ts=D.encargos.filter(t=>!esMsg(t)&&(!filE||t.empleado===filE));
+ put($('tasks'),['pendiente','curso','hecho'].map(s=>{const l=rec(ts.filter(t=>(TE[t.estado]?t.estado:'pendiente')===s),'creado').sort((a,b)=>s==='hecho'?0:(b.prioridad==='alta')-(a.prioridad==='alta'));
+  return `<div class="col"><h2>${s==='hecho'?'Hechos':s==='curso'?'En curso':'Pendientes'} <span>${l.length}</span></h2><div class="bubs">${l.map(conCheck).join('')||`<p class="empty">${ready.encargos?'Nada por aquí.':'Cargando…'}</p>`}</div></div>`}).join(''));
+ if($('ver').open)verTask();
+
+ const rooms=[...new Set(ord(D.empleados).map(e=>e.donde||'Sin sitio'))];
+ put($('rooms'),rooms.map((r,i)=>`<div class="${i?'block':''}"><h2 style="margin-bottom:12px">${esc(r)}</h2><div class="desks">${ord(D.empleados).filter(e=>(e.donde||'Sin sitio')===r).map(e=>{const n=open.filter(t=>t.empleado===e.id).length;
+  return deskH(e,`<span>${esc(e.funcion)}</span><span class="s dim foot">${esc(e.horario)}<br>${n?n+(n===1?' encargo abierto':' encargos abiertos'):'Sin encargos'}</span>`)}).join('')}</div></div>`).join('')||`<p class="empty">${ready.empleados?'Todavía no hay empleados. Añade el primero.':'Cargando…'}</p>`);
+
+ put($('brain'),ord(D.cerebro).map(c=>`<article class="bub plain"><div class="row sp"><h3>${esc(c.titulo)}</h3><button data-a="sec" data-id="${esc(c.id)}">Editar</button></div><p class="txt" style="margin-top:10px">${esc(c.texto)}</p></article>`).join('')||`<p class="empty">${ready.cerebro?'El cerebro está vacío. Añade el primer apartado.':'Cargando…'}</p>`);
+
+ const q=$('buscar').value.toLowerCase();let prev='';
+ put($('logs'),rec(D.registro,'fecha').filter(l=>(!filR||l.empleado===filR)&&(nom(l.empleado)+' '+l.hecho).toLowerCase().includes(q)).map(l=>{const d=dia(l.fecha),h=d!==prev?`<h2 class="day">${esc(d)}</h2>`:'';prev=d;
+  return h+`<div style="margin-bottom:10px">${regH(l)}</div>`}).join('')||`<p class="empty">${ready.registro?'Sin resultados.':'Cargando…'}</p>`);
+
+ const s=$('n-emp'),v=s.value;if(D.empleados.length){const h=ord(D.empleados).map(e=>`<option value="${esc(e.id)}">${esc(e.nombre)}</option>`).join('');if(s._h!==h){put(s,h);if([...s.options].some(o=>o.value===v))s.value=v}}
+ drawSala();
+}
+
+function verTask(){const t=D.encargos.find(x=>x.id===verId);if(!t){$('ver').close();return}const i=esc(t.id);
+ put($('vb'),`<div class="row sp"><h2 id="vt">Encargo para ${esc(nom(t.empleado))}</h2><button data-a="cerrar">Cerrar</button></div>
+ <div class="row"><span class="tag">${esc(TE[t.estado]||t.estado)}</span>${t.prioridad==='alta'?'<span class="tag y">Prioridad alta</span>':''}<span class="s dim">${esc(fecha(t.creado))}</span></div>
+ <p class="txt">${esc(t.texto)}</p>${t.resultado?`<div class="res"><b>Resultado</b><p class="txt" style="margin-top:6px">${esc(t.resultado)}</p></div>`:''}
+ <div class="row">${t.estado!=='hecho'?`${t.estado==='pendiente'?`<button class="p" data-a="fire" data-id="${i}">Hacer ahora</button>`:''}<button data-a="copy" data-id="${i}">Copiar para Claude</button><button data-a="done" data-id="${i}">Marcar hecho</button>`:`<button data-a="undo" data-id="${i}">Reabrir</button>`}<button data-a="task" data-id="${i}">Editar</button></div>`)}
+
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)abre[k]=e.target.open},true);
+let onSave,onDel;
+function ask(title,fields,save,del){$('dt').textContent=title;$('derr').textContent='';$('ddel').hidden=!del;$('ddel').textContent='Borrar';onSave=save;onDel=del;
+ $('dfs').innerHTML=fields.map(f=>`<label>${esc(f.l)}${f.o?`<select id="f-${f.k}">${Object.entries(f.o).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('')}</select>`:f.r?`<textarea id="f-${f.k}" rows="${f.r}"></textarea>`:`<input id="f-${f.k}">`}</label>`).join('');
+ fields.forEach(f=>{const e=$('f-'+f.k);e.value=f.v??'';e.required=!!f.q});$('df')._k=fields.map(f=>f.k);$('dlg').showModal()}
+$('df').onsubmit=async e=>{e.preventDefault();const o={};for(const k of $('df')._k)o[k]=$('f-'+k).value.trim();$('dok').disabled=true;const ok=await write(()=>onSave(o));$('dok').disabled=false;if(ok)$('dlg').close();else $('derr').textContent='No se ha guardado. Tu texto sigue aquí.'};
+$('dno').onclick=()=>$('dlg').close();$('nno').onclick=()=>$('nue').close();
+$('ddel').onclick=async()=>{if($('ddel').textContent==='Borrar'){$('ddel').textContent='Confirmar borrado';return}if(await write(onDel))$('dlg').close();else $('derr').textContent='No se ha podido borrar.'};
+
+const empForm=e=>ask(e?e.nombre:'Nuevo empleado',[{k:'nombre',l:'Nombre',v:e?.nombre,q:1},{k:'funcion',l:'Qué hace',v:e?.funcion,r:2},{k:'estado',l:'Estado',v:e?.estado||'montaje',o:EST},{k:'horario',l:'Horario',v:e?.horario},{k:'donde',l:'Dónde trabaja',v:e?.donde||'En la nube'},{k:'autonomia',l:'Qué puede hacer solo y qué necesita tu visto bueno',v:e?.autonomia,r:4}],
+ o=>e?db.doc('empleados/'+e.id).update(o):db.collection('empleados').add({...o,orden:D.empleados.length+1}),e&&(()=>db.doc('empleados/'+e.id).delete()));
+const secForm=c=>ask(c?c.titulo:'Nuevo apartado',[{k:'titulo',l:'Título',v:c?.titulo,q:1},{k:'texto',l:'Contenido',v:c?.texto,r:12,q:1}],
+ o=>c?db.doc('cerebro/'+c.id).update(o):db.collection('cerebro').add({...o,orden:D.cerebro.length+1}),c&&(()=>db.doc('cerebro/'+c.id).delete()));
+$('addemp').onclick=()=>empForm();$('addsec').onclick=()=>secForm();
+
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a,get=c=>D[c].find(x=>x.id===id);
+ if(a==='new'){$('nerr').textContent='';$('nue').showModal()}
+ if(a==='ver'){verId=id;verTask();$('ver').showModal()}
+ if(a==='cerrar')$('ver').close();
+ if(a==='fe'||a==='fr'){if(a==='fe')filE=id;else filR=id;draw();document.querySelector(`[data-a="${a}"][data-id="${CSS.escape(id)}"]`)?.focus()}
+ if(a==='sala')location.hash='equipo/'+id;
+ if(a==='sw'){const e=get('empleados');b.disabled=true;await write(()=>db.doc('empleados/'+id).update({estado:e.estado==='activo'?'pausado':'activo'}));b.disabled=false}
+ if(a==='tick'){const l=get('registro'),x=b.dataset.t,h=l.hechas_por_dani||[];b.disabled=true;await write(()=>db.doc('registro/'+id).update({hechas_por_dani:h.includes(x)?h.filter(y=>y!==x):[...h,x]}));b.disabled=false}
+ if(a==='color'){await write(()=>db.doc('empleados/'+id).update({color:b.dataset.c}));document.querySelector(`[data-c="${b.dataset.c}"]`)?.focus()}
+ if(a==='manual'){try{await navigator.clipboard.writeText(MANUAL);b.textContent='Copiado, pégalo en el chat del Setter'}catch(_){ask('Copia este texto',[{k:'copia',l:'Selecciona y copia',v:MANUAL,r:12}],async()=>{})}}
+ if(a==='emp')empForm(get('empleados'));
+ if(a==='sec')secForm(get('cerebro'));
+ if(a==='dec'){const d=get('decisiones');ask(d.pregunta,[{k:'respuesta',l:'Tu respuesta',r:4,q:1}],o=>db.doc('decisiones/'+id).update({...o,respondido:new Date().toISOString()}),()=>db.doc('decisiones/'+id).delete())}
+ if(a==='task'){const t=get('encargos');$('ver').close();ask('Editar encargo',[{k:'texto',l:'Encargo',v:t.texto,r:4,q:1},{k:'empleado',l:'Para',v:t.empleado,o:Object.fromEntries(ord(D.empleados).map(e=>[e.id,e.nombre]))},{k:'prioridad',l:'Prioridad',v:t.prioridad,o:{normal:'Normal',alta:'Alta'}},{k:'estado',l:'Estado',v:t.estado,o:TE},{k:'resultado',l:'Resultado',v:t.resultado,r:8}],o=>db.doc('encargos/'+id).update(o),()=>db.doc('encargos/'+id).delete())}
+ if(a==='fire'){$('ver').close();location.hash='encargos';await lanzar()}
+ if(a==='done'&&await write(()=>db.doc('encargos/'+id).update({estado:'hecho'})))$('ver').close();
+ if(a==='undo'&&await write(()=>db.doc('encargos/'+id).update({estado:'pendiente'})))$('ver').close();
+ if(a==='copy'){const t=get('encargos'),x=`Trabaja como el empleado "${nom(t.empleado)}" de mi Oficina IA. Carga la skill cerebro-dani y lee el panel "Oficina IA" antes de empezar.\n\nEncargo (id ${t.id}): ${t.texto}\n\nAl terminar, marca el encargo como hecho en el panel con un resumen del resultado y añade una línea al registro.`;
+  try{await navigator.clipboard.writeText(x);b.textContent='Copiado, pégalo en Claude'}catch(e){ask('Copia este texto',[{k:'copia',l:'Selecciona y copia',v:x,r:10}],async()=>{})}}
+});
+$('fnew').onsubmit=async e=>{e.preventDefault();const t=$('n-texto').value.trim();if(!t)return;const b=e.submitter;if(b)b.disabled=true;
+ const ok=await write(()=>db.collection('encargos').add({texto:t,empleado:$('n-emp').value,prioridad:$('n-pri').value,estado:'pendiente',resultado:'',creado:new Date().toISOString()}));if(b)b.disabled=false;
+ if(!ok){$('nerr').textContent='No se ha guardado. Tu texto sigue aquí.';return}
+ $('n-texto').value='';$('n-pri').value='normal';$('nue').close();filE='';draw();location.hash='encargos';if(b?.value==='luego')lz('Guardado. El Director lo hará en su próxima pasada.');else await lanzar()};
+$('buscar').oninput=draw;
+$('se').addEventListener('change',e=>{if(e.target.type==='color')write(()=>db.doc('empleados/'+e.target.dataset.id).update({color:e.target.value}))});
+$('say').onsubmit=async e=>{e.preventDefault();const t=$('s-texto').value.trim(),emp=sala,b=$('say').querySelector('button');if(!t||b.disabled)return;b.disabled=true;
+ const ok=await write(()=>db.collection('encargos').add({tipo:'mensaje',nota:NOTA(emp),texto:t,empleado:emp,prioridad:'alta',estado:'pendiente',resultado:'',creado:new Date().toISOString()}));b.disabled=false;
+ if(!ok){lz('No se ha enviado. Tu texto sigue aquí.');return}
+ $('s-texto').value='';scrollTo(0,document.body.scrollHeight);if(D.empleados.some(x=>(x.id===emp||x.id==='director')&&x.estado==='pausado'))lz('Guardado. Contestará cuando lo actives.');else await lanzar()};
+$('s-texto').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))$('say').requestSubmit()};
+
+const V=['oficina','mensajes','encargos','equipo','cerebro','registro'];
+const menu=o=>{document.body.classList.toggle('menu',o);$('menu').setAttribute('aria-expanded',o)};
+$('menu').onclick=()=>{menu(true);document.querySelector('nav a[aria-current]')?.focus()};$('veil').onclick=()=>menu(false);
+document.querySelector('nav').addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu')){menu(false);$('menu').focus()}});
+function route(){const[h,s]=location.hash.slice(1).split('/'),v=V.includes(h)?h:'oficina',n=v==='equipo'&&s?decodeURIComponent(s):null;if(n!==sala){$('s-texto').value='';$('st')._s=null;lz('')}sala=n;
+ [...V,'sala'].forEach(x=>$('v-'+x).hidden=x!==(sala?'sala':v));document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('topt').textContent=$('v-'+(sala?'sala':v)).querySelector('h1').textContent;scrollTo(0,0);drawSala()}
+addEventListener('hashchange',route);route();draw();
+
+const sb=supabase.createClient('https://incebfhnxkapunrovybi.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImluY2ViZmhueGthcHVucm92eWJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5MDY5ODIsImV4cCI6MjEwOTQ4Mjk4Mn0.CM9KxjdL2AGhsnNZWChYyY_KkNr6PJ0vz8qYvIu0LQE',{auth:{storageKey:'oficina-sb-auth'}});
+const T=()=>sb.from('oficina'),ok=r=>{if(r.error)throw r.error;return r.data};
+let last=0,timer;
+async function load(){const n=++last;try{const rows=ok(await T().select('coleccion,id,datos').order('actualizado',{ascending:false}).limit(1000));if(n!==last)return;
+ for(const c in D){D[c]=rows.filter(r=>r.coleccion===c).map(r=>({...r.datos,id:r.id}));ready[c]=1}if($('msg').textContent.startsWith('Los datos'))say('');draw()}
+ catch(e){if(n===last)say('Los datos no se han podido cargar. Lo intento de nuevo en un momento.')}}
+const store={collection:c=>({add:async d=>{ok(await T().insert({coleccion:c,id:crypto.randomUUID(),datos:d}));await load()}}),
+ doc:p=>{const[c,id]=p.split('/');return{
+  update:async d=>{const cur=ok(await T().select('datos').eq('coleccion',c).eq('id',id).single());ok(await T().update({datos:{...cur.datos,...d},actualizado:new Date().toISOString()}).eq('coleccion',c).eq('id',id).select('id').single());await load()},
+  delete:async()=>{ok(await T().delete().eq('coleccion',c).eq('id',id));await load()}}}};
+function session(u){const on=!!u;$('gate').hidden=on;$('app').hidden=!on;$('side').hidden=!on;document.body.classList.toggle('in',on);menu(false);
+ clearInterval(timer);if(on){db=store;load();timer=setInterval(()=>document.hidden||load(),30000)}else{db=null;last++;document.querySelectorAll('dialog[open]').forEach(d=>d.close());for(const c in D){D[c]=[];delete ready[c]}say('');draw()}}
+const LM={lanzado:'El Director se ha puesto con ello. Suele tardar uno o dos minutos y el resultado saldrá aquí.',nada_pendiente:'No hay encargos pendientes.',sin_configurar:'Encargo guardado. Falta poner la clave para hacerlo al momento, así que lo hará en su próxima pasada.',token_malo:'Encargo guardado, pero la clave no es válida. Lo hará en su próxima pasada.',limite:'Encargo guardado. Has llegado al límite por ahora, lo hará en su próxima pasada.'};
+let rapido;
+async function lanzar(){lz('Avisando al Director…');let e='error';try{const{data,error}=await sb.functions.invoke('lanzar-director',{body:{}});if(!error)e=data?.estado}catch(_){}
+ lz(LM[e]||'Encargo guardado, pero no he podido avisar al Director. Lo hará en su próxima pasada.');
+ if(e==='lanzado'){clearInterval(rapido);let n=0;rapido=setInterval(()=>{if(++n>36||!db){clearInterval(rapido);return}load()},10000)}}
+let uid;sb.auth.onAuthStateChange((e,s)=>{const u=s?.user?.id;if(u===uid&&e!=='INITIAL_SESSION')return;uid=u;setTimeout(()=>session(u))});
+$('gate').onsubmit=async e=>{e.preventDefault();$('gbtn').disabled=true;$('gerr').textContent='';const{error}=await sb.auth.signInWithPassword({email:$('g-mail').value.trim(),password:$('g-pass').value}).catch(error=>({error}));$('gbtn').disabled=false;
+ if(error)$('gerr').textContent=error.code==='invalid_credentials'?'Email o contraseña incorrectos.':'No se ha podido entrar. Revisa la conexión.';else $('g-pass').value=''};
+$('salir').onclick=()=>sb.auth.signOut({scope:'local'});
+addEventListener('visibilitychange',()=>{if(!document.hidden&&db)load()});
+}</script>
+</body></html>
