@@ -1,128 +1,250 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Oficina IA</title>
-<meta name="claude:search" content="Panel de control de una oficina de empleados IA. Muestra cada empleado con su función, horario y estado, y permite darles encargos, responder a lo que necesitan, editar el contexto común del negocio y ver el registro de trabajo. Fondo negro con amarillo. También: centro de mando, gestor de agentes, panel de tareas.">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0b0b0b">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0b0b0b">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b0b0b;--card:#181818;--line:#333;--ink:#f6f6f3;--dim:#b3b3ac;--y:#ffd400}
+:root{color-scheme:dark;--bg:#0b0b0b;--side:#121212;--card:#1a1a1a;--card2:#232323;--line:#2e2e2e;--ink:#f6f6f3;--dim:#b3b3ac;--y:#ffd400}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
-h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.05;letter-spacing:-.04em;font-weight:800}
-h2{font-size:23px;letter-spacing:-.03em;line-height:1.2}h3{font-size:18px;letter-spacing:-.02em}
+h1,h2,h3,p{margin:0}h1{font-size:30px;line-height:1.1;letter-spacing:-.04em;font-weight:800}
+h2{font-size:18px;letter-spacing:-.025em;line-height:1.3}h3{font-size:16px;letter-spacing:-.02em}
 .dim{color:var(--dim)}.s{font-size:14px}.txt{white-space:pre-wrap;overflow-wrap:anywhere}
 button,select,input,textarea{font:inherit;color:inherit}
-button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:transparent;font-weight:600;cursor:pointer}
-button:hover{border-color:var(--dim)}button.p{background:var(--y);border-color:var(--y);color:#0b0b0b}
-input,select,textarea{width:100%;min-height:44px;padding:10px 12px;background:#0b0b0b;border:1px solid #555;border-radius:8px}
+button{min-height:44px;padding:8px 16px;border:1px solid #444;border-radius:10px;background:transparent;font-weight:600;cursor:pointer}
+button:hover{border-color:var(--dim)}button.p{background:var(--y);border-color:var(--y);color:#0b0b0b}button:disabled{opacity:.5}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;background:#0b0b0b;border:1px solid #555;border-radius:10px}
 textarea{resize:vertical}label{display:block;font-size:14px;font-weight:600}label>*{margin-top:5px;font-weight:400;font-size:16px}
 :focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
-.card{background:var(--card);border-radius:12px;padding:18px}.empty{padding:22px;border:1px dashed #555;border-radius:12px;color:var(--dim)}
-section[hidden]{display:none}main{padding-block:28px 72px}.stackv{display:grid;gap:12px;margin-top:14px}
+.empty{padding:20px;border:1px dashed #555;border-radius:16px;color:var(--dim)}
+#msg{background:#3a1512;padding:12px 16px;border-radius:10px;margin-bottom:16px}#msg:empty{display:none}
+.logo{font-size:17px;letter-spacing:-.06em}
+
+/* Estructura */
+#side{position:fixed;inset:0 auto 0 0;width:248px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:24px 14px calc(16px + env(safe-area-inset-bottom));z-index:20;overflow-y:auto}
+#side .brand{padding:0 10px 22px}#side .brand strong{display:block;font-size:22px;letter-spacing:-.04em;font-weight:800;line-height:1.2}
+nav{display:grid;gap:4px}
+nav a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:10px;color:var(--dim);text-decoration:none;font-weight:600}
+nav a:hover{background:var(--card2);color:var(--ink)}
+nav a[aria-current]{background:var(--y);color:#0b0b0b}
+nav svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.num{margin-left:auto;font-size:13px;font-weight:700;min-width:24px;text-align:center;padding:1px 7px;border-radius:99px;background:var(--y);color:#0b0b0b}
+nav a[aria-current] .num{background:#0b0b0b;color:var(--y)}
+#salir{margin-top:auto}
+#top,#veil{display:none}
+main{padding:36px max(20px,3vw) 80px}
+body.in main{margin-left:248px}
+main>div,#app>section{max-width:1160px}
+.head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:24px}
+.head p{margin-top:4px}
+.block{margin-top:32px}.block>h2{margin-bottom:12px}
+@media(max-width:860px){
+ body.in #top{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px}
+ #top button{padding:8px 12px;display:flex;align-items:center;gap:8px}
+ #side{transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility .2s;width:min(280px,84vw)}
+ .menu #side{transform:none;visibility:visible}
+ .menu #veil{display:block;position:fixed;inset:0;background:#000a;z-index:15}
+ body.in main{margin-left:0}main{padding-top:22px}h1{font-size:26px}
+}
+
+/* Burbujas */
+.bubs{display:grid;gap:12px}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.msg{display:flex;gap:10px;align-items:flex-start}
+.av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:1px solid #444;font-weight:700;font-size:15px}
+.bub{background:var(--card);border-radius:6px 18px 18px 18px;padding:14px 16px;flex:1}
+.bub.plain{border-radius:18px}
+.bub.need{box-shadow:inset 0 0 0 2px var(--y)}
+.bub.me{background:var(--y);color:#0b0b0b;border-radius:18px 6px 18px 18px;flex:0 1 auto;max-width:85%;margin-left:auto}
+.bub .lab{font-weight:700;display:block;margin-bottom:2px}
+.bub .act{margin-top:12px}
+.n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--y);color:#0b0b0b;font-weight:800;font-size:14px;display:grid;place-items:center}
+.talk{display:grid;gap:10px}
+
+/* Encargos */
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.col>h2{display:flex;gap:8px;align-items:center;margin-bottom:12px}.col>h2 span{color:var(--dim);font-weight:500}
+@media(max-width:1080px){.board{grid-template-columns:1fr}}
+.task{display:block;width:100%;text-align:left;font-weight:400;background:var(--card);border:1px solid transparent;border-radius:16px;padding:14px 16px}
+.task .clip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:6px 0 8px}
+.tag{font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid #666;white-space:nowrap}
+.tag.y{background:var(--y);border-color:var(--y);color:#0b0b0b}.tag.w{background:var(--ink);border-color:var(--ink);color:#0b0b0b}
+
+/* Equipo */
+.desks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.desk{display:flex;flex-direction:column;gap:10px;text-align:left;font-weight:400;background:var(--card);border-radius:18px;padding:16px;border:1px solid transparent}
+.desk .row{flex-wrap:nowrap}.desk h3{flex:1}.desk .foot{margin-top:auto}
+
+/* Registro */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chips button{border-radius:99px;min-height:40px;padding:6px 14px;font-size:14px}.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#0b0b0b}
+.day{font-size:14px;color:var(--dim);font-weight:600;margin:24px 0 10px}
+.bub summary{cursor:pointer;list-style:none;display:grid;gap:3px}.bub summary::-webkit-details-marker{display:none}
+.bub summary .prev{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bub details[open] .prev{display:none}.bub summary .more::after{content:'Ver completo'}.bub details[open] .more::after{content:'Cerrar'}
+.more{text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:600}
+.parts{display:grid;gap:8px;margin-top:12px}.part{background:var(--card2);border-radius:12px;padding:10px 13px}.part.need{box-shadow:inset 0 0 0 2px var(--y)}
+.part ol{margin:4px 0 0;padding-left:22px}
+
+dialog{width:min(680px,calc(100vw - 24px));max-height:90dvh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid #555;border-radius:18px;padding:22px}
+dialog::backdrop{background:#000b}dialog form,#vb{display:grid;gap:14px}
+.res{background:var(--card2);border-radius:14px;padding:14px 16px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<style>
-header{border-bottom:1px solid var(--line);padding-top:22px}
-.logo{font-size:17px;letter-spacing:-.06em}
-nav{display:flex;gap:4px;overflow-x:auto;margin-top:16px}
-nav a{flex:none;padding:11px 14px;color:var(--dim);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
-nav a[aria-current]{color:var(--ink);border-color:var(--y)}
-#msg{background:#3a1512;padding:12px 16px;border-radius:8px;margin-top:16px}#msg:empty{display:none}
-</style>
-<header><div class="w">
-<div class="row sp"><h1>Oficina IA</h1><span class="row"><span class="logo">dani.<b>trainer_</b></span><button id="salir" hidden>Salir</button></span></div>
-<nav aria-label="Apartados"><a href="#oficina">Oficina</a><a href="#encargos">Encargos</a><a href="#cerebro">Cerebro</a><a href="#registro">Registro</a></nav>
-</div></header>
-<main class="w"><div id="msg" role="status"></div>
-<form id="gate" class="card" style="max-width:420px;margin:32px auto;display:grid;gap:14px"><h2>Entra en tu oficina</h2><p class="dim">El mismo usuario y contraseña de Huchas.</p>
+
+<aside id="side" hidden>
+<div class="brand"><strong>Oficina IA</strong><span class="logo dim">dani.<b>trainer_</b></span></div>
+<nav aria-label="Apartados">
+<a href="#oficina"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
+<a href="#mensajes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>Preguntas<span class="num" id="c-mensajes" hidden></span></a>
+<a href="#encargos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Encargos<span class="num" id="c-encargos" hidden></span></a>
+<a href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M18 15a7 7 0 0 1 4 6"/></svg>Equipo</a>
+<a href="#cerebro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a4 4 0 0 1 4 4v12H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg>Cerebro</a>
+<a href="#registro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Registro</a>
+</nav>
+<button id="salir">Salir</button>
+</aside>
+<div id="veil"></div>
+<div id="top"><button id="menu" aria-controls="side" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menú</button><b id="topt"></b></div>
+
+<main><div id="msg" role="status"></div>
+<form id="gate" class="bub plain" style="max-width:420px;margin:32px auto;display:grid;gap:14px"><h1>Entra en tu oficina</h1><p class="dim">El mismo usuario y contraseña de Huchas.</p>
 <label>Email<input id="g-mail" type="email" autocomplete="username" required></label><label>Contraseña<input id="g-pass" type="password" autocomplete="current-password" required></label><p id="gerr" class="s" role="alert"></p><button class="p" id="gbtn">Entrar</button></form>
 <div id="app" hidden>
 
-<style>
-#need{background:var(--y);color:#0b0b0b;border-radius:14px;padding:20px}
-#need li{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid #0b0b0b40}
-#need ul{list-style:none;margin:12px 0 0;padding:0}#need button{border-color:#0b0b0b;flex:none}#need :focus-visible{outline-color:#0b0b0b}
-.room{margin-top:30px}.desks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px;margin-top:12px}
-.desk{display:flex;flex-direction:column;gap:10px;text-align:left;font-weight:400;background:var(--card);border-radius:12px;padding:18px;min-height:190px;border:1px solid transparent}
-.desk .s{margin-top:auto}.st{font-size:13px;font-weight:600;padding:3px 9px;border-radius:6px;border:1px solid #666;white-space:nowrap}
-.st.activo{background:var(--ink);color:#0b0b0b;border-color:var(--ink)}
-</style>
 <section id="v-oficina">
-<div id="need"><h2 id="needh">Te necesitan</h2><ul id="needl"></ul></div>
-<article id="res" class="card" style="margin-top:14px" hidden><div class="row sp"><h2>Último resumen</h2><span id="resf" class="s dim"></span></div><p id="rest" class="txt" style="margin-top:10px"></p></article>
-<div id="rooms"><p class="empty" style="margin-top:20px">Cargando la oficina…</p></div>
-<div class="row" style="margin-top:22px"><button id="addemp">Añadir empleado</button><span class="dim s">Pausar a alguien aquí no detiene su tarea programada. Para eso, pídeselo a Claude.</span></div>
+<div class="head"><div><h1>Inicio</h1><p class="dim" id="resf"></p></div><button class="p" data-a="new">Nuevo encargo</button></div>
+<div id="home"></div>
 </section>
 
-<style>
-#fnew{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}#fnew label:first-child,#fnew .row{grid-column:1/-1}
-@media(max-width:560px){#fnew{grid-template-columns:1fr 1fr}}
-.task.alta{box-shadow:inset 0 0 0 2px var(--y)}.task .txt{margin:8px 0 12px}summary{cursor:pointer;font-weight:600;padding:8px 0;margin-bottom:8px}
-</style>
+<section id="v-mensajes" hidden>
+<div class="head"><div><h1>Preguntas</h1><p class="dim">Lo que el equipo te pregunta y lo que has contestado.</p></div></div>
+<div id="decs"></div>
+</section>
+
 <section id="v-encargos" hidden>
-<form id="fnew" class="card"><label>Nuevo encargo<textarea id="n-texto" rows="3" required placeholder="Ej.: 5 ideas de reels sobre cenas de Navidad"></textarea></label>
-<label>Para<select id="n-emp"><option value="contenido">Contenido</option><option value="setter">Setter</option><option value="coach">Coach</option><option value="finanzas">Finanzas</option><option value="desarrollador">Desarrollador</option><option value="director">Director</option></select></label>
-<label>Prioridad<select id="n-pri"><option value="normal">Normal</option><option value="alta">Alta</option></select></label>
-<div class="row"><button class="p" value="ya">Hacer ahora</button><button value="luego">Guardar para luego</button><span class="dim s">No escribas datos de salud de clientes.</span></div><p id="lanz" class="s" role="status" style="grid-column:1/-1"></p></form>
-<div class="row sp" style="margin-top:28px"><h2>Encargos</h2><label class="row s">Ver<select id="filtro" style="width:auto"><option value="todos">Todos</option><option value="abiertos">Abiertos</option><option value="hecho">Hechos</option></select></label></div>
-<div id="tasks" class="stackv"></div>
+<div class="head"><h1>Encargos</h1><button class="p" data-a="new">Nuevo encargo</button></div>
+<p id="lanz" class="s" role="status" style="margin-bottom:14px"></p>
+<div class="chips" id="fe" role="group" aria-label="Filtrar por empleado"></div>
+<div id="tasks" class="board" style="margin-top:16px"></div>
+</section>
+
+<section id="v-equipo" hidden>
+<div class="head"><div><h1>Equipo</h1><p class="dim">Pausar a alguien aquí no detiene su tarea programada. Para eso, pídeselo a Claude.</p></div><button id="addemp">Añadir empleado</button></div>
+<div id="rooms"></div>
 </section>
 
 <section id="v-cerebro" hidden>
-<div class="row sp"><div><h2>Lo que saben todos</h2><p class="dim">Cámbialo aquí y los empleados lo leerán antes de trabajar. Los límites de seguridad están en la skill cerebro-dani.</p></div><button id="addsec">Añadir apartado</button></div>
-<div id="brain" class="stackv" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))"></div>
+<div class="head"><div><h1>Cerebro</h1><p class="dim">Lo que saben todos. Lo leen antes de trabajar. Los límites de seguridad están en la skill cerebro-dani.</p></div><button id="addsec">Añadir apartado</button></div>
+<div id="brain" class="bubs two"></div>
 </section>
 
-<style>.log{display:grid;grid-template-columns:120px 1fr;gap:4px 18px;padding:14px 0;border-top:1px solid var(--line)}@media(max-width:560px){.log{grid-template-columns:1fr}}</style>
-<section id="v-registro" hidden><div class="row sp"><h2>Trabajo hecho</h2><input id="buscar" type="search" placeholder="Buscar" aria-label="Buscar en el registro" style="width:220px"></div><div id="logs" style="margin-top:14px"></div></section>
+<section id="v-registro" hidden>
+<div class="head"><h1>Registro</h1><input id="buscar" type="search" placeholder="Buscar" aria-label="Buscar en el registro" style="width:min(260px,100%)"></div>
+<div class="chips" id="fr" role="group" aria-label="Filtrar por empleado"></div>
+<div id="logs"></div>
+</section>
 </div></main>
 
-<style>
-dialog{width:min(580px,calc(100vw - 24px));max-height:90dvh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid #555;border-radius:14px;padding:22px}
-dialog::backdrop{background:#000b}dialog form{display:grid;gap:14px}
-</style>
 <dialog id="dlg" aria-labelledby="dt"><form id="df"><h2 id="dt"></h2><div id="dfs" style="display:grid;gap:14px"></div><p id="derr" class="s" role="alert"></p>
 <div class="row sp"><div class="row"><button class="p" id="dok">Guardar</button><button type="button" id="dno">Cancelar</button></div><button type="button" id="ddel">Borrar</button></div></form></dialog>
+
+<dialog id="nue" aria-labelledby="nt"><form id="fnew"><h2 id="nt">Nuevo encargo</h2>
+<label>Qué necesitas<textarea id="n-texto" rows="4" required placeholder="Ej.: 5 ideas de reels sobre cenas de Navidad"></textarea></label>
+<label>Para<select id="n-emp"><option value="contenido">Contenido</option></select></label>
+<label>Prioridad<select id="n-pri"><option value="normal">Normal</option><option value="alta">Alta</option></select></label>
+<p class="dim s">No escribas datos de salud de clientes.</p><p id="nerr" class="s" role="alert"></p>
+<div class="row"><button class="p" value="ya">Hacer ahora</button><button value="luego">Guardar para luego</button><button type="button" id="nno">Cancelar</button></div></form></dialog>
+
+<dialog id="ver" aria-labelledby="vt"><div id="vb"></div></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const D={empleados:[],encargos:[],decisiones:[],cerebro:[],registro:[]},ready={};let db=null;
-const abre={};const EST={activo:'Activo',montaje:'Por montar',pausado:'Pausado'},TE={pendiente:'Pendiente',curso:'En curso',hecho:'Hecho'};
+const abre={};let filE='',filR='',verId=null;
+const EST={activo:'Activo',montaje:'Por montar',pausado:'Pausado'},TE={pendiente:'Pendiente',curso:'En curso',hecho:'Hecho'};
 const say=t=>$('msg').textContent=t||'';
 const fecha=v=>{const d=new Date(v);return isNaN(d)?'':d.toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const hora=v=>{const d=new Date(v);return isNaN(d)?'':d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})};
+const dia=v=>{const d=new Date(v);if(isNaN(d))return 'Sin fecha';const h=new Date(),a=new Date();a.setDate(a.getDate()-1);const t=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});return d.toDateString()===h.toDateString()?'Hoy, '+t:d.toDateString()===a.toDateString()?'Ayer, '+t:t[0].toUpperCase()+t.slice(1)};
 const nom=id=>D.empleados.find(e=>e.id===id)?.nombre||id||'';
+const av=id=>`<span class="av" aria-hidden="true">${esc((nom(id)||'?')[0].toUpperCase())}</span>`;
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 const ord=a=>[...a].sort((x,y)=>(x.orden??99)-(y.orden??99));
+const rec=(a,k)=>[...a].sort((x,y)=>new Date(y[k])-new Date(x[k]));
 async function write(fn){if(!db){say('Sin conexión con los datos. Vuelve a entrar.');return false}
  try{await fn();say('');return true}catch(e){say('No se ha podido guardar. Inténtalo otra vez.');return false}}
 
+/* Separa un informe en partes: "Hecho: ...", "Pendiente: ...", "Necesito de ti:" con lista */
+function partes(t){const g=[];for(const l of String(t||'').split('\n').map(x=>x.trim()).filter(Boolean)){
+  const it=l.match(/^(?:\d+[.)]|[-•])\s+(.*)$/),last=g[g.length-1];
+  if(it&&last){last.items.push(it[1]);continue}
+  const m=l.match(/^(\p{Lu}.*?):(?:\s+(.*))?$/u),lab=m&&m[1].replace(/\s*\(.*\)$/,'');
+  if(m&&lab.split(/\s+/).length<=7){const nota=m[1].slice(lab.length).trim();const x=[nota,m[2]].filter(Boolean).join(' ');g.push({lab,text:x.charAt(0).toUpperCase()+x.slice(1),items:[]})}
+  else g.push({lab:'',text:l,items:[]})}
+ return g}
+const esNeed=p=>/^necesit/i.test(p.lab);
+const parteH=p=>`<div class="part ${esNeed(p)?'need':''}">${p.lab?`<b>${esc(p.lab)}</b>`:''}${p.text?`<p class="txt">${esc(p.text)}</p>`:''}${p.items.length?`<ol>${p.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ol>`:''}</div>`;
+const decH=d=>`<div class="msg">${av(d.empleado)}<div class="bub need"><span class="lab">${esc(nom(d.empleado))}</span><p class="txt">${esc(d.pregunta)}</p><div class="act"><button class="p" data-a="dec" data-id="${esc(d.id)}">Responder</button></div></div></div>`;
+const taskH=t=>`<button class="task" data-a="ver" data-id="${esc(t.id)}"><span class="row sp"><h3>${esc(nom(t.empleado))}</h3>${t.prioridad==='alta'&&t.estado!=='hecho'?'<span class="tag y">Alta</span>':''}</span><span class="clip">${esc(t.texto)}</span><span class="s dim">${esc(fecha(t.creado))}${t.resultado?' · Con resultado':''}</span></button>`;
+const chips=(el,v,a)=>put(el,[['','Todos'],...ord(D.empleados).map(e=>[e.id,e.nombre])].map(([k,n])=>`<button data-a="${a}" data-id="${esc(k)}" aria-pressed="${k===v}">${esc(n)}</button>`).join(''));
+const num=(id,n)=>{$(id).hidden=!n;$(id).textContent=n};
+
 function draw(){
  const dec=D.decisiones.filter(d=>!d.respuesta).sort((a,b)=>String(a.creado).localeCompare(String(b.creado)));
- $('needh').textContent=!ready.decisiones?'Cargando…':dec.length?(dec.length===1?'1 cosa necesita tu respuesta':dec.length+' cosas necesitan tu respuesta'):'Nadie necesita nada de ti';
- put($('needl'),dec.map(d=>`<li><span class="txt"><b>${esc(nom(d.empleado))}.</b> ${esc(d.pregunta)}</span><button data-a="dec" data-id="${esc(d.id)}">Responder</button></li>`).join(''));
- const rs=D.registro.filter(l=>l.tipo==='resumen').sort((a,b)=>new Date(b.fecha)-new Date(a.fecha))[0];$('res').hidden=!rs;if(rs){$('resf').textContent=fecha(rs.fecha);$('rest').textContent=rs.hecho}
- if(ready.empleados){const rooms=[...new Set(ord(D.empleados).map(e=>e.donde||'Sin sitio'))];
- put($('rooms'),rooms.map(r=>`<div class="room"><h2>${esc(r)}</h2><div class="desks">${ord(D.empleados).filter(e=>(e.donde||'Sin sitio')===r).map(e=>{const n=D.encargos.filter(t=>t.empleado===e.id&&t.estado!=='hecho').length;
- return `<button class="desk" data-a="emp" data-id="${esc(e.id)}"><span class="row sp"><h3>${esc(e.nombre)}</h3><span class="st ${e.estado==='activo'?'activo':''}">${esc(EST[e.estado]||e.estado)}</span></span><span>${esc(e.funcion)}</span><span class="s dim">${esc(e.horario)}<br>${n?n+(n===1?' encargo abierto':' encargos abiertos'):'Sin encargos'}</span></button>`}).join('')}</div></div>`).join('')||'<p class="empty" style="margin-top:20px">Todavía no hay empleados. Añade el primero.</p>')}
- const f=$('filtro').value,ts=D.encargos.filter(t=>f==='todos'||(f==='hecho')===(t.estado==='hecho')).sort((a,b)=>(a.estado==='hecho')-(b.estado==='hecho')||(a.estado!=='hecho'&&(b.prioridad==='alta')-(a.prioridad==='alta'))||String(b.creado).localeCompare(String(a.creado)));
- put($('tasks'),ts.map((t,i)=>`<article class="card task ${t.prioridad==='alta'&&t.estado!=='hecho'?'alta':''}"><div class="row sp"><h3>${esc(nom(t.empleado))}</h3><span class="s dim">${esc(TE[t.estado]||t.estado)}${t.prioridad==='alta'?', prioridad alta':''}, ${esc(fecha(t.creado))}</span></div><p class="txt">${esc(t.texto)}</p>${t.resultado?`<details data-k="${esc(t.id)}" ${(abre[t.id]??i===0)?'open':''}><summary>Resultado</summary><p class="txt">${esc(t.resultado)}</p></details>`:''}<div class="row">${t.estado!=='hecho'?`${t.estado==='pendiente'?`<button class="p" data-a="fire" data-id="${esc(t.id)}">Hacer ahora</button>`:''}<button data-a="copy" data-id="${esc(t.id)}">Copiar para Claude</button><button data-a="done" data-id="${esc(t.id)}">Marcar hecho</button>`:`<button data-a="undo" data-id="${esc(t.id)}">Reabrir</button>`}<button data-a="task" data-id="${esc(t.id)}">Editar</button></div></article>`).join('')||`<p class="empty">${ready.encargos?'No hay encargos en esta vista.':'Cargando…'}</p>`);
- put($('brain'),ord(D.cerebro).map(c=>`<article class="card"><div class="row sp"><h3>${esc(c.titulo)}</h3><button data-a="sec" data-id="${esc(c.id)}">Editar</button></div><p class="txt" style="margin-top:10px">${esc(c.texto)}</p></article>`).join('')||`<p class="empty">${ready.cerebro?'El cerebro está vacío. Añade el primer apartado.':'Cargando…'}</p>`);
- const q=$('buscar').value.toLowerCase(),ls=[...D.registro].sort((a,b)=>new Date(b.fecha)-new Date(a.fecha)).filter(l=>(nom(l.empleado)+' '+l.hecho).toLowerCase().includes(q));
- put($('logs'),ls.map(l=>`<div class="log"><span class="dim s">${esc(fecha(l.fecha))}</span><div><b>${esc(nom(l.empleado))}</b><p class="txt">${esc(l.hecho)}</p></div></div>`).join('')||`<p class="empty">${ready.registro?'Sin resultados todavía.':'Cargando…'}</p>`);
+ const open=D.encargos.filter(t=>t.estado!=='hecho');
+ num('c-mensajes',dec.length);num('c-encargos',open.length);
+
+ const rs=rec(D.registro.filter(l=>l.tipo==='resumen'),'fecha')[0],ps=rs?partes(rs.hecho):[];
+ $('resf').textContent=rs?'Último resumen: '+fecha(rs.fecha):'';
+ const needs=ps.filter(esNeed).flatMap(p=>[p.text,...p.items].filter(Boolean)),rest=ps.filter(p=>!esNeed(p));
+ put($('home'),!ready.registro?'<p class="empty">Cargando la oficina…</p>':
+  `<h2 style="margin-bottom:12px">Necesitan algo de ti</h2><div class="bubs two">${dec.map(decH).join('')}${needs.map((n,i)=>`<div class="msg"><span class="n" aria-hidden="true">${i+1}</span><div class="bub"><p class="txt">${esc(n)}</p></div></div>`).join('')}</div>${dec.length||needs.length?'':'<p class="empty">Nadie necesita nada de ti.</p>'}`+
+  (rest.length?`<div class="block"><h2>Cómo va</h2><div class="bubs two">${rest.map(p=>`<div class="bub plain">${p.lab?`<span class="lab">${esc(p.lab)}</span>`:''}<p class="txt">${esc(p.text)}</p>${p.items.length?`<ol>${p.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ol>`:''}</div>`).join('')}</div></div>`:'')+
+  `<div class="block"><h2>Encargos abiertos</h2>${open.length?`<div class="bubs two">${rec(open,'creado').slice(0,4).map(taskH).join('')}</div>`:'<p class="empty">No hay encargos abiertos.</p>'}</div>`);
+
+ const resp=rec(D.decisiones.filter(d=>d.respuesta),'respondido');
+ put($('decs'),!ready.decisiones?'<p class="empty">Cargando…</p>':
+  `<h2 style="margin-bottom:12px">Por responder</h2>${dec.length?`<div class="bubs">${dec.map(decH).join('')}</div>`:'<p class="empty">No tienes preguntas pendientes.</p>'}`+
+  (resp.length?`<div class="block"><h2>Respondidas</h2><div class="bubs" style="gap:28px">${resp.map(d=>`<div class="talk"><div class="msg">${av(d.empleado)}<div class="bub"><span class="lab">${esc(nom(d.empleado))}</span><p class="txt">${esc(d.pregunta)}</p></div></div><div class="bub me"><p class="txt">${esc(d.respuesta)}</p><span class="s">${esc(fecha(d.respondido))}</span></div></div>`).join('')}</div></div>`:''));
+
+ chips($('fe'),filE,'fe');chips($('fr'),filR,'fr');
+ const ts=D.encargos.filter(t=>!filE||t.empleado===filE);
+ put($('tasks'),['pendiente','curso','hecho'].map(s=>{const l=rec(ts.filter(t=>(TE[t.estado]?t.estado:'pendiente')===s),'creado').sort((a,b)=>s==='hecho'?0:(b.prioridad==='alta')-(a.prioridad==='alta'));
+  return `<div class="col"><h2>${s==='hecho'?'Hechos':s==='curso'?'En curso':'Pendientes'} <span>${l.length}</span></h2><div class="bubs">${l.map(taskH).join('')||`<p class="empty">${ready.encargos?'Nada por aquí.':'Cargando…'}</p>`}</div></div>`}).join(''));
+ if($('ver').open)verTask();
+
+ const rooms=[...new Set(ord(D.empleados).map(e=>e.donde||'Sin sitio'))];
+ put($('rooms'),rooms.map((r,i)=>`<div class="${i?'block':''}"><h2 style="margin-bottom:12px">${esc(r)}</h2><div class="desks">${ord(D.empleados).filter(e=>(e.donde||'Sin sitio')===r).map(e=>{const n=open.filter(t=>t.empleado===e.id).length;
+  return `<button class="desk" data-a="emp" data-id="${esc(e.id)}"><span class="row">${av(e.id)}<h3>${esc(e.nombre)}</h3><span class="tag ${e.estado==='activo'?'w':''}">${esc(EST[e.estado]||e.estado)}</span></span><span>${esc(e.funcion)}</span><span class="s dim foot">${esc(e.horario)}<br>${n?n+(n===1?' encargo abierto':' encargos abiertos'):'Sin encargos'}</span></button>`}).join('')}</div></div>`).join('')||`<p class="empty">${ready.empleados?'Todavía no hay empleados. Añade el primero.':'Cargando…'}</p>`);
+
+ put($('brain'),ord(D.cerebro).map(c=>`<article class="bub plain"><div class="row sp"><h3>${esc(c.titulo)}</h3><button data-a="sec" data-id="${esc(c.id)}">Editar</button></div><p class="txt" style="margin-top:10px">${esc(c.texto)}</p></article>`).join('')||`<p class="empty">${ready.cerebro?'El cerebro está vacío. Añade el primer apartado.':'Cargando…'}</p>`);
+
+ const q=$('buscar').value.toLowerCase();let prev='';
+ put($('logs'),rec(D.registro,'fecha').filter(l=>(!filR||l.empleado===filR)&&(nom(l.empleado)+' '+l.hecho).toLowerCase().includes(q)).map(l=>{const d=dia(l.fecha),h=d!==prev?`<h2 class="day">${esc(d)}</h2>`:'';prev=d;
+  const p=partes(l.hecho),corto=String(l.hecho||'').length<180&&p.length<2,cab=`<span class="row sp"><b>${esc(nom(l.empleado))}${l.tipo?` <span class="dim s" style="font-weight:500">${esc(l.tipo)}</span>`:''}</b><span class="dim s">${esc(hora(l.fecha))}</span></span>`;
+  return h+`<div class="msg" style="margin-bottom:10px">${av(l.empleado)}<div class="bub">${corto?`${cab}<p class="txt">${esc(l.hecho)}</p>`:`<details data-k="${esc(l.id)}" ${abre[l.id]?'open':''}><summary>${cab}<span class="prev">${esc(l.hecho)}</span><span class="more"></span></summary><div class="parts">${p.map(parteH).join('')}</div></details>`}</div></div>`}).join('')||`<p class="empty">${ready.registro?'Sin resultados.':'Cargando…'}</p>`);
+
  const s=$('n-emp'),v=s.value;if(D.empleados.length){const h=ord(D.empleados).map(e=>`<option value="${esc(e.id)}">${esc(e.nombre)}</option>`).join('');if(s._h!==h){put(s,h);if([...s.options].some(o=>o.value===v))s.value=v}}
 }
 
-document.querySelector('main').addEventListener('click',e=>{const m=e.target.closest('summary');if(m)abre[m.parentNode.dataset.k]=!m.parentNode.open});
+function verTask(){const t=D.encargos.find(x=>x.id===verId);if(!t){$('ver').close();return}const i=esc(t.id);
+ put($('vb'),`<div class="row sp"><h2 id="vt">Encargo para ${esc(nom(t.empleado))}</h2><button data-a="cerrar">Cerrar</button></div>
+ <div class="row"><span class="tag">${esc(TE[t.estado]||t.estado)}</span>${t.prioridad==='alta'?'<span class="tag y">Prioridad alta</span>':''}<span class="s dim">${esc(fecha(t.creado))}</span></div>
+ <p class="txt">${esc(t.texto)}</p>${t.resultado?`<div class="res"><b>Resultado</b><p class="txt" style="margin-top:6px">${esc(t.resultado)}</p></div>`:''}
+ <div class="row">${t.estado!=='hecho'?`${t.estado==='pendiente'?`<button class="p" data-a="fire" data-id="${i}">Hacer ahora</button>`:''}<button data-a="copy" data-id="${i}">Copiar para Claude</button><button data-a="done" data-id="${i}">Marcar hecho</button>`:`<button data-a="undo" data-id="${i}">Reabrir</button>`}<button data-a="task" data-id="${i}">Editar</button></div>`)}
+
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)abre[k]=e.target.open},true);
 let onSave,onDel;
 function ask(title,fields,save,del){$('dt').textContent=title;$('derr').textContent='';$('ddel').hidden=!del;$('ddel').textContent='Borrar';onSave=save;onDel=del;
  $('dfs').innerHTML=fields.map(f=>`<label>${esc(f.l)}${f.o?`<select id="f-${f.k}">${Object.entries(f.o).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('')}</select>`:f.r?`<textarea id="f-${f.k}" rows="${f.r}"></textarea>`:`<input id="f-${f.k}">`}</label>`).join('');
  fields.forEach(f=>{const e=$('f-'+f.k);e.value=f.v??'';e.required=!!f.q});$('df')._k=fields.map(f=>f.k);$('dlg').showModal()}
 $('df').onsubmit=async e=>{e.preventDefault();const o={};for(const k of $('df')._k)o[k]=$('f-'+k).value.trim();$('dok').disabled=true;const ok=await write(()=>onSave(o));$('dok').disabled=false;if(ok)$('dlg').close();else $('derr').textContent='No se ha guardado. Tu texto sigue aquí.'};
-$('dno').onclick=()=>$('dlg').close();
-$('ddel').onclick=async()=>{if($('ddel').textContent==='Borrar'){$('ddel').textContent='Confirmar borrado';return}if(await write(onDel))$('dlg').close()};
+$('dno').onclick=()=>$('dlg').close();$('nno').onclick=()=>$('nue').close();
+$('ddel').onclick=async()=>{if($('ddel').textContent==='Borrar'){$('ddel').textContent='Confirmar borrado';return}if(await write(onDel))$('dlg').close();else $('derr').textContent='No se ha podido borrar.'};
 
 const empForm=e=>ask(e?e.nombre:'Nuevo empleado',[{k:'nombre',l:'Nombre',v:e?.nombre,q:1},{k:'funcion',l:'Qué hace',v:e?.funcion,r:2},{k:'estado',l:'Estado',v:e?.estado||'montaje',o:EST},{k:'horario',l:'Horario',v:e?.horario},{k:'donde',l:'Dónde trabaja',v:e?.donde||'En la nube'},{k:'autonomia',l:'Qué puede hacer solo y qué necesita tu visto bueno',v:e?.autonomia,r:4}],
  o=>e?db.doc('empleados/'+e.id).update(o):db.collection('empleados').add({...o,orden:D.empleados.length+1}),e&&(()=>db.doc('empleados/'+e.id).delete()));
@@ -130,23 +252,33 @@ const secForm=c=>ask(c?c.titulo:'Nuevo apartado',[{k:'titulo',l:'Título',v:c?.t
  o=>c?db.doc('cerebro/'+c.id).update(o):db.collection('cerebro').add({...o,orden:D.cerebro.length+1}),c&&(()=>db.doc('cerebro/'+c.id).delete()));
 $('addemp').onclick=()=>empForm();$('addsec').onclick=()=>secForm();
 
-document.querySelector('main').addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a,get=c=>D[c].find(x=>x.id===id);
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a,get=c=>D[c].find(x=>x.id===id);
+ if(a==='new'){$('nerr').textContent='';$('nue').showModal()}
+ if(a==='ver'){verId=id;verTask();$('ver').showModal()}
+ if(a==='cerrar')$('ver').close();
+ if(a==='fe'||a==='fr'){if(a==='fe')filE=id;else filR=id;draw();document.querySelector(`[data-a="${a}"][data-id="${CSS.escape(id)}"]`)?.focus()}
  if(a==='emp')empForm(get('empleados'));
  if(a==='sec')secForm(get('cerebro'));
  if(a==='dec'){const d=get('decisiones');ask(d.pregunta,[{k:'respuesta',l:'Tu respuesta',r:4,q:1}],o=>db.doc('decisiones/'+id).update({...o,respondido:new Date().toISOString()}),()=>db.doc('decisiones/'+id).delete())}
- if(a==='task'){const t=get('encargos');ask('Editar encargo',[{k:'texto',l:'Encargo',v:t.texto,r:4,q:1},{k:'empleado',l:'Para',v:t.empleado,o:Object.fromEntries(ord(D.empleados).map(e=>[e.id,e.nombre]))},{k:'prioridad',l:'Prioridad',v:t.prioridad,o:{normal:'Normal',alta:'Alta'}},{k:'estado',l:'Estado',v:t.estado,o:TE},{k:'resultado',l:'Resultado',v:t.resultado,r:3}],o=>db.doc('encargos/'+id).update(o),()=>db.doc('encargos/'+id).delete())}
- if(a==='fire'){b.disabled=true;await lanzar();b.disabled=false}
- if(a==='done')write(()=>db.doc('encargos/'+id).update({estado:'hecho'}));
- if(a==='undo')write(()=>db.doc('encargos/'+id).update({estado:'pendiente'}));
+ if(a==='task'){const t=get('encargos');$('ver').close();ask('Editar encargo',[{k:'texto',l:'Encargo',v:t.texto,r:4,q:1},{k:'empleado',l:'Para',v:t.empleado,o:Object.fromEntries(ord(D.empleados).map(e=>[e.id,e.nombre]))},{k:'prioridad',l:'Prioridad',v:t.prioridad,o:{normal:'Normal',alta:'Alta'}},{k:'estado',l:'Estado',v:t.estado,o:TE},{k:'resultado',l:'Resultado',v:t.resultado,r:8}],o=>db.doc('encargos/'+id).update(o),()=>db.doc('encargos/'+id).delete())}
+ if(a==='fire'){$('ver').close();location.hash='encargos';await lanzar()}
+ if(a==='done'&&await write(()=>db.doc('encargos/'+id).update({estado:'hecho'})))$('ver').close();
+ if(a==='undo'&&await write(()=>db.doc('encargos/'+id).update({estado:'pendiente'})))$('ver').close();
  if(a==='copy'){const t=get('encargos'),x=`Trabaja como el empleado "${nom(t.empleado)}" de mi Oficina IA. Carga la skill cerebro-dani y lee el panel "Oficina IA" antes de empezar.\n\nEncargo (id ${t.id}): ${t.texto}\n\nAl terminar, marca el encargo como hecho en el panel con un resumen del resultado y añade una línea al registro.`;
   try{await navigator.clipboard.writeText(x);b.textContent='Copiado, pégalo en Claude'}catch(e){ask('Copia este texto',[{k:'copia',l:'Selecciona y copia',v:x,r:10}],async()=>{})}}
 });
 $('fnew').onsubmit=async e=>{e.preventDefault();const t=$('n-texto').value.trim();if(!t)return;const b=e.submitter;if(b)b.disabled=true;
- if(await write(()=>db.collection('encargos').add({texto:t,empleado:$('n-emp').value,prioridad:$('n-pri').value,estado:'pendiente',resultado:'',creado:new Date().toISOString()}))){$('n-texto').value='';$('n-pri').value='normal';if(b?.value==='ya')await lanzar();else $('lanz').textContent='Guardado. El Director lo hará en su próxima pasada.'}if(b)b.disabled=false};
-$('filtro').onchange=draw;$('buscar').oninput=draw;
+ const ok=await write(()=>db.collection('encargos').add({texto:t,empleado:$('n-emp').value,prioridad:$('n-pri').value,estado:'pendiente',resultado:'',creado:new Date().toISOString()}));if(b)b.disabled=false;
+ if(!ok){$('nerr').textContent='No se ha guardado. Tu texto sigue aquí.';return}
+ $('n-texto').value='';$('n-pri').value='normal';$('nue').close();filE='';draw();location.hash='encargos';if(b?.value==='luego')$('lanz').textContent='Guardado. El Director lo hará en su próxima pasada.';else await lanzar()};
+$('buscar').oninput=draw;
 
-const V=['oficina','encargos','cerebro','registro'];
-function route(){const h=location.hash.slice(1),v=V.includes(h)?h:'oficina';V.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+const V=['oficina','mensajes','encargos','equipo','cerebro','registro'];
+const menu=o=>{document.body.classList.toggle('menu',o);$('menu').setAttribute('aria-expanded',o)};
+$('menu').onclick=()=>{menu(true);document.querySelector('nav a[aria-current]')?.focus()};$('veil').onclick=()=>menu(false);
+document.querySelector('nav').addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu')){menu(false);$('menu').focus()}});
+function route(){const h=location.hash.slice(1),v=V.includes(h)?h:'oficina';V.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('topt').textContent=$('v-'+v).querySelector('h1').textContent;scrollTo(0,0)}
 addEventListener('hashchange',route);route();draw();
 
 const sb=supabase.createClient('https://incebfhnxkapunrovybi.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImluY2ViZmhueGthcHVucm92eWJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5MDY5ODIsImV4cCI6MjEwOTQ4Mjk4Mn0.CM9KxjdL2AGhsnNZWChYyY_KkNr6PJ0vz8qYvIu0LQE',{auth:{storageKey:'oficina-sb-auth'}});
@@ -159,9 +291,9 @@ const store={collection:c=>({add:async d=>{ok(await T().insert({coleccion:c,id:c
  doc:p=>{const[c,id]=p.split('/');return{
   update:async d=>{const cur=ok(await T().select('datos').eq('coleccion',c).eq('id',id).single());ok(await T().update({datos:{...cur.datos,...d},actualizado:new Date().toISOString()}).eq('coleccion',c).eq('id',id).select('id').single());await load()},
   delete:async()=>{ok(await T().delete().eq('coleccion',c).eq('id',id));await load()}}}};
-function session(u){const on=!!u;$('gate').hidden=on;$('gate').style.display=on?'none':'grid';$('app').hidden=!on;$('salir').hidden=!on;document.querySelector('nav').hidden=!on;document.querySelector('nav').style.display=on?'':'none';
- clearInterval(timer);if(on){db=store;load();timer=setInterval(()=>document.hidden||load(),30000)}else{db=null;last++;for(const c in D){D[c]=[];delete ready[c]}say('');draw()}}
-const LM={lanzado:'El Director se ha puesto con ello. Suele tardar uno o dos minutos y el resultado saldrá aquí abajo.',nada_pendiente:'No hay encargos pendientes.',sin_configurar:'Encargo guardado. Falta poner la clave para hacerlo al momento, así que lo hará en su próxima pasada.',token_malo:'Encargo guardado, pero la clave no es válida. Lo hará en su próxima pasada.',limite:'Encargo guardado. Has llegado al límite por ahora, lo hará en su próxima pasada.'};
+function session(u){const on=!!u;$('gate').hidden=on;$('app').hidden=!on;$('side').hidden=!on;document.body.classList.toggle('in',on);menu(false);
+ clearInterval(timer);if(on){db=store;load();timer=setInterval(()=>document.hidden||load(),30000)}else{db=null;last++;document.querySelectorAll('dialog[open]').forEach(d=>d.close());for(const c in D){D[c]=[];delete ready[c]}say('');draw()}}
+const LM={lanzado:'El Director se ha puesto con ello. Suele tardar uno o dos minutos y el resultado saldrá aquí.',nada_pendiente:'No hay encargos pendientes.',sin_configurar:'Encargo guardado. Falta poner la clave para hacerlo al momento, así que lo hará en su próxima pasada.',token_malo:'Encargo guardado, pero la clave no es válida. Lo hará en su próxima pasada.',limite:'Encargo guardado. Has llegado al límite por ahora, lo hará en su próxima pasada.'};
 let rapido;
 async function lanzar(){$('lanz').textContent='Avisando al Director…';let e='error';try{const{data,error}=await sb.functions.invoke('lanzar-director',{body:{}});if(!error)e=data?.estado}catch(_){}
  $('lanz').textContent=LM[e]||'Encargo guardado, pero no he podido avisar al Director. Lo hará en su próxima pasada.';
